@@ -1,0 +1,27 @@
+{
+    "run_name": "mic_id_test_local_cpu",
+    "split": "test_id",
+    "total_claims": 50,
+    "total_samples": 100,
+    "metrics_percent": {
+        "Macro_F1": 89.0,
+        "F1_Consistent": 88.89,
+        "F1_Inconsistent": 89.11,
+        "TypeAcc": 66.0,
+        "Accuracy": 89.0,
+        "Precision_Inconsistent": 88.24,
+        "Recall_Inconsistent": 90.0
+    },
+    "confusion_matrix": {
+        "CONSISTENT": {
+            "CONSISTENT": 44,
+            "INCONSISTENT": 6
+        },
+        "INCONSISTENT": {
+            "CONSISTENT": 5,
+            "INCONSISTENT": 45
+        }
+    },
+    "xml_format_valid_rate": 100.0,
+    "seed": 42
+}

@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Caches and environments
+.venv/
+env/
+venv/
+.pytest_cache/
+.browser_profile/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Large model weights (if any)
+*.safetensors
+*.pt
+*.pth
+*.bin

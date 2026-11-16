@@ -1,0 +1,26 @@
+# Image recreation and hosted inference
+pillow>=10.0
+python-dotenv>=1.0
+openai>=1.0
+requests>=2.31
+
+# Shared data utilities
+numpy>=1.26,<2
+pyarrow>=19.0
+
+# Local inference, embedding metrics, and training support
+torch>=2.4
+transformers>=4.57.1,<5
+# vLLM requires Linux; select a build matching your CUDA or ROCm environment.
+vllm>=0.11,<=0.12.0; platform_system == "Linux"
+qwen-vl-utils>=0.0.14
+tensorboard
+
+# Local FLUX.2 image editing (CUDA GPU)
+diffusers>=0.37.0,<0.38
+accelerate>=1.2
+safetensors>=0.4
+
+# Configuration
+hydra-core>=1.3
+pyyaml>=6

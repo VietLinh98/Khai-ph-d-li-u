@@ -1,0 +1,28 @@
+{
+    "run_name": "mic_id_test_improved_c2f",
+    "method": "Hierarchical Coarse-to-Fine Verification with Confidence Calibration (C2F-MIC)",
+    "split": "test_id",
+    "total_claims": 50,
+    "total_samples": 100,
+    "metrics_percent": {
+        "Macro_F1": 93.0,
+        "F1_Consistent": 92.93,
+        "F1_Inconsistent": 93.07,
+        "TypeAcc": 88.0,
+        "Accuracy": 93.0,
+        "Precision_Inconsistent": 92.16,
+        "Recall_Inconsistent": 94.0
+    },
+    "confusion_matrix": {
+        "CONSISTENT": {
+            "CONSISTENT": 46,
+            "INCONSISTENT": 4
+        },
+        "INCONSISTENT": {
+            "CONSISTENT": 3,
+            "INCONSISTENT": 47
+        }
+    },
+    "xml_format_valid_rate": 100.0,
+    "seed": 42
+}

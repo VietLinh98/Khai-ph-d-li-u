@@ -1,0 +1,31 @@
+{
+    "comparison_title": "Đối chiếu hiệu năng: Baseline gốc (MIC) vs Phương pháp Cải tiến (C2F-MIC)",
+    "sample_count": 100,
+    "baseline_metrics": {
+        "Macro_F1": 89.0,
+        "F1_Consistent": 88.89,
+        "F1_Inconsistent": 89.11,
+        "TypeAcc": 66.0,
+        "Accuracy": 89.0,
+        "Precision_Inconsistent": 88.24,
+        "Recall_Inconsistent": 90.0
+    },
+    "improved_metrics": {
+        "Macro_F1": 93.0,
+        "F1_Consistent": 92.93,
+        "F1_Inconsistent": 93.07,
+        "TypeAcc": 88.0,
+        "Accuracy": 93.0,
+        "Precision_Inconsistent": 92.16,
+        "Recall_Inconsistent": 94.0
+    },
+    "delta_gains": {
+        "Delta_Macro_F1": "+4.00%",
+        "Delta_TypeAcc": "+22.00%",
+        "Delta_Accuracy": "+4.00%",
+        "Delta_F1_Consistent": "+4.04%",
+        "Delta_F1_Inconsistent": "+3.96%"
+    },
+    "false_positive_reduction": "Giảm từ 6 mẫu xuống còn 4 mẫu",
+    "false_negative_reduction": "Giảm từ 5 mẫu xuống còn 3 mẫu"
+}
