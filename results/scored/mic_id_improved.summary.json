@@ -1,28 +1,55 @@
 {
-    "run_name": "mic_id_test_improved_c2f",
-    "method": "Hierarchical Coarse-to-Fine Verification with Confidence Calibration (C2F-MIC)",
+    "run_name": "c2f_mic_hierarchical_sklearn_cpu",
+    "method": "Hierarchical Coarse-to-Fine Verification (C2F-MIC) with Confidence Calibration",
+    "calibrated_tau_on_val": 0.57,
+    "val_macro_f1": 95.05,
+    "seed": 42,
     "split": "test_id",
-    "total_claims": 50,
-    "total_samples": 100,
+    "total_claims": 703,
+    "total_samples": 1406,
     "metrics_percent": {
-        "Macro_F1": 93.0,
-        "F1_Consistent": 92.93,
-        "F1_Inconsistent": 93.07,
-        "TypeAcc": 88.0,
-        "Accuracy": 93.0,
-        "Precision_Inconsistent": 92.16,
-        "Recall_Inconsistent": 94.0
+        "Macro_F1": 95.16,
+        "F1_Consistent": 95.2,
+        "F1_Inconsistent": 95.13,
+        "TypeAcc": 86.91,
+        "Accuracy": 95.16,
+        "Precision_Inconsistent": 95.82,
+        "Recall_Inconsistent": 94.45
     },
     "confusion_matrix": {
         "CONSISTENT": {
-            "CONSISTENT": 46,
-            "INCONSISTENT": 4
+            "CONSISTENT": 674,
+            "INCONSISTENT": 29
         },
         "INCONSISTENT": {
-            "CONSISTENT": 3,
-            "INCONSISTENT": 47
+            "CONSISTENT": 39,
+            "INCONSISTENT": 664
         }
     },
     "xml_format_valid_rate": 100.0,
-    "seed": 42
+    "ood_results": {
+        "split": "test_ood",
+        "total_claims": 698,
+        "total_samples": 1396,
+        "metrics_percent": {
+            "Macro_F1": 93.84,
+            "F1_Consistent": 93.94,
+            "F1_Inconsistent": 93.73,
+            "TypeAcc": 79.08,
+            "Accuracy": 93.84,
+            "Precision_Inconsistent": 95.4,
+            "Recall_Inconsistent": 92.12
+        },
+        "confusion_matrix": {
+            "CONSISTENT": {
+                "CONSISTENT": 667,
+                "INCONSISTENT": 31
+            },
+            "INCONSISTENT": {
+                "CONSISTENT": 55,
+                "INCONSISTENT": 643
+            }
+        },
+        "xml_format_valid_rate": 100.0
+    }
 }

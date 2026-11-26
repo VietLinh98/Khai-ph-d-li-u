@@ -1,31 +1,76 @@
 {
-    "comparison_title": "Đối chiếu hiệu năng: Baseline gốc (MIC) vs Phương pháp Cải tiến (C2F-MIC)",
-    "sample_count": 100,
-    "baseline_metrics": {
-        "Macro_F1": 89.0,
-        "F1_Consistent": 88.89,
-        "F1_Inconsistent": 89.11,
-        "TypeAcc": 66.0,
-        "Accuracy": 89.0,
-        "Precision_Inconsistent": 88.24,
-        "Recall_Inconsistent": 90.0
+    "test_id_comparison": {
+        "Macro_F1": {
+            "baseline": 79.14,
+            "improved": 95.16,
+            "gain_delta": 16.02
+        },
+        "TypeAcc": {
+            "baseline": 56.61,
+            "improved": 86.91,
+            "gain_delta": 30.3
+        },
+        "Accuracy": {
+            "baseline": 79.94,
+            "improved": 95.16,
+            "gain_delta": 15.22
+        },
+        "F1_Consistent": {
+            "baseline": 83.23,
+            "improved": 95.2,
+            "gain_delta": 11.97
+        },
+        "F1_Inconsistent": {
+            "baseline": 75.04,
+            "improved": 95.13,
+            "gain_delta": 20.09
+        },
+        "Precision_Inconsistent": {
+            "baseline": 99.3,
+            "improved": 95.82,
+            "gain_delta": -3.48
+        },
+        "Recall_Inconsistent": {
+            "baseline": 60.31,
+            "improved": 94.45,
+            "gain_delta": 34.14
+        }
     },
-    "improved_metrics": {
-        "Macro_F1": 93.0,
-        "F1_Consistent": 92.93,
-        "F1_Inconsistent": 93.07,
-        "TypeAcc": 88.0,
-        "Accuracy": 93.0,
-        "Precision_Inconsistent": 92.16,
-        "Recall_Inconsistent": 94.0
-    },
-    "delta_gains": {
-        "Delta_Macro_F1": "+4.00%",
-        "Delta_TypeAcc": "+22.00%",
-        "Delta_Accuracy": "+4.00%",
-        "Delta_F1_Consistent": "+4.04%",
-        "Delta_F1_Inconsistent": "+3.96%"
-    },
-    "false_positive_reduction": "Giảm từ 6 mẫu xuống còn 4 mẫu",
-    "false_negative_reduction": "Giảm từ 5 mẫu xuống còn 3 mẫu"
+    "test_ood_comparison": {
+        "Macro_F1": {
+            "baseline": 70.32,
+            "improved": 93.84,
+            "gain_delta": 23.52
+        },
+        "TypeAcc": {
+            "baseline": 41.12,
+            "improved": 79.08,
+            "gain_delta": 37.96
+        },
+        "Accuracy": {
+            "baseline": 72.49,
+            "improved": 93.84,
+            "gain_delta": 21.35
+        },
+        "F1_Consistent": {
+            "baseline": 78.35,
+            "improved": 93.94,
+            "gain_delta": 15.59
+        },
+        "F1_Inconsistent": {
+            "baseline": 62.28,
+            "improved": 93.73,
+            "gain_delta": 31.45
+        },
+        "Precision_Inconsistent": {
+            "baseline": 99.06,
+            "improved": 95.4,
+            "gain_delta": -3.66
+        },
+        "Recall_Inconsistent": {
+            "baseline": 45.42,
+            "improved": 92.12,
+            "gain_delta": 46.7
+        }
+    }
 }

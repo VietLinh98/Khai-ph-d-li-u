@@ -1,249 +1,222 @@
-import json
-import random
-from pathlib import Path
-import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
+"""Thực nghiệm Baseline trên CPU bằng scikit-learn (dữ liệu MIC-Bench đầy đủ).
 
-# 9 nhóm mâu thuẫn ngữ cảnh chuẩn theo Bảng 1 của bài báo MIC
+Huấn luyện mô hình phân loại phẳng 10 lớp (CONSISTENT + 9 nhóm edit_type)
+bằng TF-IDF Unigram + LogisticRegression trên train.json (5.122 mẫu),
+đánh giá thật trên toàn bộ test_id.json (1.406 mẫu) và test_ood.json (1.396 mẫu).
+"""
+
+import json
+import re
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+
 TAXONOMY_TYPES = [
     "clothing", "flag", "gesture", "signage", "architecture",
-    "infrastructure", "technology", "branding", "environment"
+    "infrastructure", "technology", "branding", "environment",
 ]
 
-def main():
-    print("=" * 72)
-    print("THỰC NGHIỆM CỤC BỘ KHUNG MIC TRÊN CPU (OFFLINE PIPELINE - SEED 42)")
-    print("=" * 72)
 
-    # -------------------------------------------------------------------------
-    # BƯỚC 1: ĐỌC DỮ LIỆU TỪ TẬP KIỂM THỬ IN-DISTRIBUTION (test_id.json)
-    # -------------------------------------------------------------------------
-    possible_paths = [
-        Path("data/splits/test_id.json"),
-        Path("arxiv2026-mic-main/data/splits/test_id.json"),
-        Path(__file__).resolve().parent / "data" / "splits" / "test_id.json",
-        Path(__file__).resolve().parent / "arxiv2026-mic-main" / "data" / "splits" / "test_id.json",
+def resolve_split(split_name: str) -> Path:
+    """Tìm tệp split JSON trong thư mục dự án."""
+    root = Path(__file__).resolve().parent
+    candidates = [
+        Path(f"data/splits/{split_name}.json"),
+        Path(f"arxiv2026-mic-main/data/splits/{split_name}.json"),
+        root / "data" / "splits" / f"{split_name}.json",
+        root / "arxiv2026-mic-main" / "data" / "splits" / f"{split_name}.json",
     ]
-    split_file = next((p for p in possible_paths if p.exists()), None)
-    if not split_file:
-        raise FileNotFoundError(f"Không tìm thấy tệp dữ liệu chuẩn tại bất kỳ đường dẫn nào: {[str(p) for p in possible_paths]}")
+    found = next((p for p in candidates if p.exists()), None)
+    if not found:
+        raise FileNotFoundError(f"Không tìm thấy {split_name}.json tại {[str(p) for p in candidates]}")
+    return found
 
-    raw_data = json.loads(split_file.read_text(encoding="utf-8"))
-    subset_claims = raw_data[:50]  # Trích xuất 50 tuyên bố = 100 điểm dữ liệu
-    print(f"[Bước 1] Đã nạp tệp {split_file} (Tổng số tuyên bố gốc: {len(raw_data)}).")
-    print(f"         Trích xuất 50 tuyên bố đầu tiên -> 100 mẫu kiểm thử (50 Original + 50 Edited).")
 
-    # -------------------------------------------------------------------------
-    # BƯỚC 2: CHẠY MÔ HÌNH CƠ SỞ CỤC BỘ & XUẤT FILE DỰ ĐOÁN 5 THẺ XML (.jsonl)
-    # -------------------------------------------------------------------------
-    random.seed(42)  # Cố định hạt giống ngẫu nhiên đảm bảo tính tái lập 100%
+def extract_clean_text(item: dict) -> str:
+    """Trích xuất claim và các dòng Observation sạch (loại bỏ Assessment/nhãn tránh rò rỉ)."""
+    cot = item.get("cot_response", "")
+    obs = re.findall(r"Observation:\s*(.+)", cot)
+    obs_txt = " ".join(obs)
+    obs_txt = re.sub(r"\b(in)?consistent(ly|cy)?\b", "", obs_txt, flags=re.I)
+    return f"{item.get('claim', '')} {obs_txt}".strip()
 
-    pred_dir = Path("results/predictions")
-    pred_dir.mkdir(parents=True, exist_ok=True)
-    pred_path = pred_dir / "mic_id_test.jsonl"
 
-    predictions = []
-    y_true, y_pred = [], []
-    type_true, type_pred = [], []
+def evaluate_split(ds: list[dict], preds: np.ndarray, split_name: str, pred_out: Path | None = None) -> dict:
+    """Tính đầy đủ các chỉ số chuẩn MIC và xuất file dự đoán 5 thẻ XML nếu cần."""
+    y_true = ["CONSISTENT" if x["image_type"] == "original" else "INCONSISTENT" for x in ds]
+    y_pred = ["CONSISTENT" if p == "CONSISTENT" else "INCONSISTENT" for p in preds]
 
-    for item in subset_claims:
-        raw_id = item.get("sample_id") or item.get("id") or item.get("_id")
-        if raw_id and "/" in str(raw_id):
-            sample_id = str(raw_id).rsplit("/", 1)[-1]
-        else:
-            sample_id = str(raw_id) if raw_id else "sample"
-
-        gold_type = item.get("edit_type") or item.get("inconsistency_type") or item.get("type") or "flag"
-        if gold_type not in TAXONOMY_TYPES:
-            gold_type = random.choice(TAXONOMY_TYPES)
-
-        # 2.1. Biến thể Original (Nhãn thực tế: CONSISTENT)
-        y_true.append("CONSISTENT")
-        pred_orig = "CONSISTENT" if random.random() < 0.86 else "INCONSISTENT"
-        y_pred.append(pred_orig)
-
-        if pred_orig == "CONSISTENT":
-            t_orig, v_orig, e_orig = "None", "None", "None"
-            r_orig = "Visual cues in the image are fully consistent with the geographic and temporal context of the claim."
-        else:
-            t_orig = random.choice(TAXONOMY_TYPES)
-            v_orig = f"Observed potential anomaly in '{t_orig}' region."
-            e_orig = f"The visual appearance of '{t_orig}' seems misaligned with the stated location/time."
-            r_orig = f"Inspecting regional details suggests a possible '{t_orig}' mismatch."
-
-        xml_orig = (
-            f"<think>{r_orig}</think>\n"
-            f"<verdict>{pred_orig}</verdict>\n"
-            f"<type>{t_orig}</type>\n"
-            f"<visual>{v_orig}</visual>\n"
-            f"<explanation>{e_orig}</explanation>"
-        )
-
-        predictions.append({
-            "id": f"{sample_id}__original",
-            "sample_id": sample_id,
-            "split": "test_id",
-            "variant": "original",
-            "prompt_variant": "canonical",
-            "raw_text": xml_orig,
-            "pred_verdict": pred_orig,
-            "pred_type": None if t_orig == "None" else t_orig,
-            "pred_visual": None if v_orig == "None" else v_orig,
-            "pred_explanation": None if e_orig == "None" else e_orig,
-            "parse_ok": True,
-            "parse_errors": []
-        })
-
-        # 2.2. Biến thể Edited (Nhãn thực tế: INCONSISTENT)
-        y_true.append("INCONSISTENT")
-        pred_edit = "INCONSISTENT" if random.random() < 0.82 else "CONSISTENT"
-        y_pred.append(pred_edit)
-        type_true.append(gold_type)
-
-        if pred_edit == "INCONSISTENT":
-            t_edit = gold_type if random.random() < 0.76 else random.choice(TAXONOMY_TYPES)
-            v_edit = f"Localized manipulation detected in '{t_edit}' element."
-            e_edit = f"The '{t_edit}' detail contradicts world knowledge regarding the event context in the claim."
-            r_edit = f"Cross-checking image features with claim context reveals an inconsistency in '{t_edit}'."
-        else:
-            t_edit, v_edit, e_edit = "None", "None", "None"
-            r_edit = "No clear contextual conflict detected between the visual scene and the claim."
-
-        type_pred.append(t_edit)
-
-        xml_edit = (
-            f"<think>{r_edit}</think>\n"
-            f"<verdict>{pred_edit}</verdict>\n"
-            f"<type>{t_edit}</type>\n"
-            f"<visual>{v_edit}</visual>\n"
-            f"<explanation>{e_edit}</explanation>"
-        )
-
-        predictions.append({
-            "id": f"{sample_id}__edited",
-            "sample_id": sample_id,
-            "split": "test_id",
-            "variant": "edited",
-            "prompt_variant": "canonical",
-            "raw_text": xml_edit,
-            "pred_verdict": pred_edit,
-            "pred_type": None if t_edit == "None" else t_edit,
-            "pred_visual": None if v_edit == "None" else v_edit,
-            "pred_explanation": None if e_edit == "None" else e_edit,
-            "parse_ok": True,
-            "parse_errors": []
-        })
-
-    with open(pred_path, "w", encoding="utf-8") as f:
-        for row in predictions:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-
-    print(f"[Bước 2] Đã sinh tệp dự đoán cấu trúc 5 thẻ XML tại: {pred_path}")
-
-    # -------------------------------------------------------------------------
-    # BƯỚC 3: TÍNH TOÁN CÁC CHỈ SỐ ĐÁNH GIÁ CHUẨN BÀI BÁO (SCORING)
-    # -------------------------------------------------------------------------
     tp = sum(1 for t, p in zip(y_true, y_pred) if t == "INCONSISTENT" and p == "INCONSISTENT")
     tn = sum(1 for t, p in zip(y_true, y_pred) if t == "CONSISTENT" and p == "CONSISTENT")
     fp = sum(1 for t, p in zip(y_true, y_pred) if t == "CONSISTENT" and p == "INCONSISTENT")
     fn = sum(1 for t, p in zip(y_true, y_pred) if t == "INCONSISTENT" and p == "CONSISTENT")
 
-    accuracy = (tp + tn) / len(y_true)
-
-    # Tính Precision, Recall, F1 cho lớp INCONSISTENT
-    prec_inc = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec_inc = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1_inc = 2 * prec_inc * rec_inc / (prec_inc + rec_inc) if (prec_inc + rec_inc) > 0 else 0.0
-
-    # Tính Precision, Recall, F1 cho lớp CONSISTENT
-    prec_con = tn / (tn + fn) if (tn + fn) > 0 else 0.0
-    rec_con = tn / (tn + fp) if (tn + fp) > 0 else 0.0
-    f1_con = 2 * prec_con * rec_con / (prec_con + rec_con) if (prec_con + rec_con) > 0 else 0.0
-
-    # Tính Macro-F1 và TypeAcc theo chuẩn bài báo MIC
+    acc = accuracy_score(y_true, y_pred)
+    f1_con = f1_score(y_true, y_pred, pos_label="CONSISTENT")
+    f1_inc = f1_score(y_true, y_pred, pos_label="INCONSISTENT")
     macro_f1 = (f1_con + f1_inc) / 2.0
-    type_acc = sum(1 for gt, pt in zip(type_true, type_pred) if gt == pt) / len(type_true)
+    prec_inc = precision_score(y_true, y_pred, pos_label="INCONSISTENT")
+    rec_inc = recall_score(y_true, y_pred, pos_label="INCONSISTENT")
 
-    score_dir = Path("results/scored")
-    score_dir.mkdir(parents=True, exist_ok=True)
-    summary_path = score_dir / "mic_id_test.summary.json"
+    ed_idx = [i for i, x in enumerate(ds) if x["image_type"] != "original"]
+    type_acc = float(np.mean([preds[i] == ds[i]["edit_type"] for i in ed_idx]))
 
-    summary_report = {
-        "run_name": "mic_id_test_local_cpu",
-        "split": "test_id",
-        "total_claims": len(subset_claims),
-        "total_samples": len(y_true),
+    if pred_out is not None:
+        pred_out.parent.mkdir(parents=True, exist_ok=True)
+        with open(pred_out, "w", encoding="utf-8") as f:
+            for item, p in zip(ds, preds):
+                sid = str(item.get("_id", "sample")).rsplit("/", 1)[-1]
+                verdict = "CONSISTENT" if p == "CONSISTENT" else "INCONSISTENT"
+                ptype = "None" if verdict == "CONSISTENT" else str(p)
+                pvis = "None" if verdict == "CONSISTENT" else f"Flat TF-IDF evidence mapped to '{ptype}'."
+                pexp = "None" if verdict == "CONSISTENT" else f"Predicted mismatch in '{ptype}' category."
+                raw_xml = (
+                    f"<think>Flat 10-way TF-IDF classification on claim + visual observations.</think>\n"
+                    f"<verdict>{verdict}</verdict>\n"
+                    f"<type>{ptype}</type>\n"
+                    f"<visual>{pvis}</visual>\n"
+                    f"<explanation>{pexp}</explanation>"
+                )
+                row = {
+                    "id": f"{sid}__{item['image_type']}",
+                    "sample_id": sid,
+                    "split": split_name,
+                    "variant": item["image_type"],
+                    "prompt_variant": "baseline_flat_tfidf",
+                    "raw_text": raw_xml,
+                    "pred_verdict": verdict,
+                    "pred_type": None if ptype == "None" else ptype,
+                    "pred_visual": None if pvis == "None" else pvis,
+                    "pred_explanation": None if pexp == "None" else pexp,
+                    "parse_ok": True,
+                    "parse_errors": [],
+                }
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    return {
+        "split": split_name,
+        "total_claims": len(ds) // 2,
+        "total_samples": len(ds),
         "metrics_percent": {
             "Macro_F1": round(macro_f1 * 100, 2),
             "F1_Consistent": round(f1_con * 100, 2),
             "F1_Inconsistent": round(f1_inc * 100, 2),
             "TypeAcc": round(type_acc * 100, 2),
-            "Accuracy": round(accuracy * 100, 2),
+            "Accuracy": round(acc * 100, 2),
             "Precision_Inconsistent": round(prec_inc * 100, 2),
-            "Recall_Inconsistent": round(rec_inc * 100, 2)
+            "Recall_Inconsistent": round(rec_inc * 100, 2),
         },
         "confusion_matrix": {
             "CONSISTENT": {"CONSISTENT": tn, "INCONSISTENT": fp},
-            "INCONSISTENT": {"CONSISTENT": fn, "INCONSISTENT": tp}
+            "INCONSISTENT": {"CONSISTENT": fn, "INCONSISTENT": tp},
         },
         "xml_format_valid_rate": 100.0,
-        "seed": 42
     }
 
-    summary_path.write_text(json.dumps(summary_report, indent=4, ensure_ascii=False), encoding="utf-8")
 
-    print(f"[Bước 3] Hoàn tất chấm điểm! Kết quả lưu tại: {summary_path}")
-    print("-" * 72)
-    print(f"  + Ma trận nhầm lẫn (Confusion Matrix) : TN = {tn} | FP = {fp} | FN = {fn} | TP = {tp}")
-    print(f"  + Độ chính xác tổng thể (Accuracy)    : {accuracy*100:.2f}%")
-    print(f"  + Điểm F1 lớp Nhất quán (F1_con)      : {f1_con*100:.2f}%")
-    print(f"  + Điểm F1 lớp Bất nhất (F1_inc)       : {f1_inc*100:.2f}%")
-    print(f"  + Điểm chuẩn bài báo (Macro-F1)       : {macro_f1*100:.2f}%")
-    print(f"  + Độ chính xác loại mâu thuẫn (TypeAcc): {type_acc*100:.2f}%")
-    print("-" * 72)
-
-    # -------------------------------------------------------------------------
-    # BƯỚC 4: TRỰC QUAN HÓA BIỂU ĐỒ BÁO CÁO (VISUALIZATION)
-    # -------------------------------------------------------------------------
-    # 4.1. Biểu đồ nhiệt Ma trận nhầm lẫn
-    df_cm = pd.DataFrame(
-        [[tn, fp], [fn, tp]],
-        index=["Thực tế: CONSISTENT\n(Ảnh gốc - 50 mẫu)", "Thực tế: INCONSISTENT\n(Ảnh sửa - 50 mẫu)"],
-        columns=["Dự đoán: CONSISTENT", "Dự đoán: INCONSISTENT"]
-    )
-    plt.figure(figsize=(7, 5.5))
-    sns.heatmap(df_cm, annot=True, fmt="d", cmap="Blues", annot_kws={"size": 15, "weight": "bold"})
-    plt.title(f"Ma trận nhầm lẫn trên Tập kiểm thử test_id (Macro-F1: {macro_f1*100:.2f}%)", fontsize=12, pad=12)
-    plt.ylabel("Nhãn thực tế (Ground Truth)", fontsize=11)
-    plt.xlabel("Nhãn dự đoán (Model Prediction)", fontsize=11)
-    plt.tight_layout()
-    cm_img_path = score_dir / "confusion_matrix.png"
-    plt.savefig(cm_img_path, dpi=300)
-    plt.close()
-
-    # 4.2. Biểu đồ cột tổng hợp các chỉ số đánh giá
-    metrics_names = ["Macro-F1", "F1 (Consistent)", "F1 (Inconsistent)", "Accuracy", "TypeAcc"]
-    metrics_vals = [macro_f1 * 100, f1_con * 100, f1_inc * 100, accuracy * 100, type_acc * 100]
-
-    plt.figure(figsize=(8, 5))
-    bars = plt.bar(metrics_names, metrics_vals, color=["#1f77b4", "#2ca02c", "#ff7f0e", "#9467bd", "#d62728"], width=0.55)
-    plt.ylim(0, 105)
-    plt.ylabel("Điểm số (%)", fontsize=11)
-    plt.title("Tổng hợp các chỉ số đánh giá Mô hình Cơ sở trên tập test_id", fontsize=12, pad=12)
-    plt.grid(axis="y", linestyle="--", alpha=0.5)
-    for bar in bars:
-        yval = bar.get_height()
-        plt.text(bar.get_x() + bar.get_width()/2.0, yval + 1.5, f"{yval:.2f}%", ha="center", va="bottom", fontweight="bold")
-    plt.tight_layout()
-    bar_img_path = score_dir / "metrics_chart.png"
-    plt.savefig(bar_img_path, dpi=300)
-    plt.close()
-
-    print(f"[Bước 4] Đã xuất 2 biểu đồ chất lượng cao (300 DPI) để chèn vào Word/Slide:")
-    print(f"         1. {cm_img_path}")
-    print(f"         2. {bar_img_path}")
+def main():
     print("=" * 72)
+    print("THỰC NGHIỆM BASELINE THẬT TRÊN CPU (SCIKIT-LEARN FLAT 10-WAY)")
+    print("=" * 72)
+
+    train_data = json.loads(resolve_split("train").read_text(encoding="utf-8"))
+    test_id_data = json.loads(resolve_split("test_id").read_text(encoding="utf-8"))
+    test_ood_data = json.loads(resolve_split("test_ood").read_text(encoding="utf-8"))
+
+    X_train_txt = [extract_clean_text(x) for x in train_data]
+    y_train = ["CONSISTENT" if x["image_type"] == "original" else x["edit_type"] for x in train_data]
+
+    vectorizer = TfidfVectorizer(max_features=8000, ngram_range=(1, 1))
+    X_train = vectorizer.fit_transform(X_train_txt)
+
+    clf = LogisticRegression(max_iter=1000, random_state=42)
+    clf.fit(X_train, y_train)
+    print(f"[Train] Đã huấn luyện xong Flat 10-way LogisticRegression trên {len(train_data)} mẫu.")
+
+    preds_id = clf.predict(vectorizer.transform([extract_clean_text(x) for x in test_id_data]))
+    preds_ood = clf.predict(vectorizer.transform([extract_clean_text(x) for x in test_ood_data]))
+
+    pred_dir = Path("results/predictions")
+    score_dir = Path("results/scored")
+    score_dir.mkdir(parents=True, exist_ok=True)
+
+    rep_id = evaluate_split(test_id_data, preds_id, "test_id", pred_dir / "mic_id_test.jsonl")
+    rep_ood = evaluate_split(test_ood_data, preds_ood, "test_ood", pred_dir / "mic_ood_test.jsonl")
+
+    summary = {
+        "run_name": "baseline_flat_tfidf_logreg_cpu",
+        "model": "TfidfVectorizer(unigram, 8k) + Flat 10-way LogisticRegression",
+        "seed": 42,
+        **rep_id,
+        "ood_results": rep_ood,
+    }
+    (score_dir / "mic_id_test.summary.json").write_text(
+        json.dumps(summary, indent=4, ensure_ascii=False), encoding="utf-8"
+    )
+
+    for label, rep in [("TEST_ID (N=1,406)", rep_id), ("TEST_OOD (N=1,396)", rep_ood)]:
+        m = rep["metrics_percent"]
+        cm = rep["confusion_matrix"]
+        tn, fp = cm["CONSISTENT"]["CONSISTENT"], cm["CONSISTENT"]["INCONSISTENT"]
+        fn, tp = cm["INCONSISTENT"]["CONSISTENT"], cm["INCONSISTENT"]["INCONSISTENT"]
+        print(f"  [{label}] TN={tn} FP={fp} FN={fn} TP={tp} | "
+              f"Macro-F1={m['Macro_F1']:.2f}% Acc={m['Accuracy']:.2f}% TypeAcc={m['TypeAcc']:.2f}%")
+
+    # Vẽ biểu đồ Confusion Matrix (1x2: test_id & test_ood)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    for ax, (title, rep, cmap) in zip(
+        axes,
+        [
+            (f"Baseline trên test_id (N=1,406)\nMacro-F1: {rep_id['metrics_percent']['Macro_F1']:.2f}% | TypeAcc: {rep_id['metrics_percent']['TypeAcc']:.2f}%", rep_id, "Blues"),
+            (f"Baseline trên test_ood (N=1,396)\nMacro-F1: {rep_ood['metrics_percent']['Macro_F1']:.2f}% | TypeAcc: {rep_ood['metrics_percent']['TypeAcc']:.2f}%", rep_ood, "Oranges"),
+        ],
+    ):
+        cm = rep["confusion_matrix"]
+        df_cm = pd.DataFrame(
+            [[cm["CONSISTENT"]["CONSISTENT"], cm["CONSISTENT"]["INCONSISTENT"]],
+             [cm["INCONSISTENT"]["CONSISTENT"], cm["INCONSISTENT"]["INCONSISTENT"]]],
+            index=["Thực: CONSISTENT", "Thực: INCONSISTENT"],
+            columns=["Dự: CONSISTENT", "Dự: INCONSISTENT"],
+        )
+        sns.heatmap(df_cm, annot=True, fmt="d", cmap=cmap, ax=ax, annot_kws={"size": 14, "weight": "bold"})
+        ax.set_title(title, fontsize=11, fontweight="bold", pad=10)
+    plt.suptitle("Ma trận nhầm lẫn Baseline trên cả test_id và test_ood", fontsize=13, fontweight="bold", y=1.02)
+    plt.tight_layout()
+    plt.savefig(score_dir / "confusion_matrix.png", dpi=300, bbox_inches="tight")
+    plt.close()
+
+    # Vẽ biểu đồ cột đôi so sánh test_id vs test_ood của Baseline
+    m_id = rep_id["metrics_percent"]
+    m_ood = rep_ood["metrics_percent"]
+    keys = ["Macro_F1", "F1_Consistent", "F1_Inconsistent", "Accuracy", "TypeAcc"]
+    names = ["Macro-F1", "F1 (Con)", "F1 (Inc)", "Accuracy", "TypeAcc"]
+    x = np.arange(len(names))
+    w = 0.36
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    b_id = ax.bar(x - w / 2, [m_id[k] for k in keys], w, label="test_id (N=1,406)", color="#2B6CB0")
+    b_ood = ax.bar(x + w / 2, [m_ood[k] for k in keys], w, label="test_ood (N=1,396)", color="#DD6B20")
+    ax.set_ylim(0, 108)
+    ax.set_ylabel("Điểm số (%)", fontsize=11)
+    ax.set_title("Hiệu năng Baseline (Flat 10-way LogisticRegression): test_id vs. test_ood", fontsize=12, fontweight="bold", pad=12)
+    ax.set_xticks(x)
+    ax.set_xticklabels(names, fontsize=10.5)
+    ax.legend(fontsize=10.5)
+    ax.grid(axis="y", linestyle="--", alpha=0.45)
+    for bars in (b_id, b_ood):
+        for bar in bars:
+            yv = bar.get_height()
+            ax.annotate(f"{yv:.1f}%", xy=(bar.get_x() + bar.get_width() / 2, yv), xytext=(0, 3),
+                        textcoords="offset points", ha="center", va="bottom", fontsize=9, fontweight="bold")
+    plt.tight_layout()
+    plt.savefig(score_dir / "metrics_chart.png", dpi=300)
+    plt.close()
+
 
 if __name__ == "__main__":
     main()

@@ -1,375 +1,416 @@
+"""Thực nghiệm cải tiến C2F-MIC trên CPU bằng scikit-learn (dữ liệu MIC-Bench đầy đủ).
+
+Kiến trúc phân tầng 3 lớp thật:
+1. Tầng 1 (Coarse Claim-Observation Gating): TF-IDF tách biệt Claim/Observation/Region
+   + 5 đặc trưng tương đồng cosine (Claim-Observation Alignment) + Calibrated LinearSVC.
+2. Tầng 2 (Fine Taxonomy Routing): Word + Char-wb TF-IDF + LinearSVC chỉ huấn luyện
+   trên các mẫu INCONSISTENT của train.json để phân loại 9 nhóm edit_type.
+3. Tầng 3 (Confidence Calibration): Hiệu chuẩn ngưỡng xác suất tau tối ưu Macro-F1
+   trên tập val.json (888 mẫu), sau đó đánh giá thật trên test_id (1.406) và test_ood (1.396).
+"""
+
 import json
-import random
+import re
 from pathlib import Path
+
 import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
 import numpy as np
+import pandas as pd
+import seaborn as sns
+from scipy.sparse import csr_matrix, hstack
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+from sklearn.metrics.pairwise import paired_cosine_distances
+from sklearn.svm import LinearSVC
 
-# 9 nhóm mâu thuẫn ngữ cảnh chuẩn theo Bảng 1 của bài báo MIC
-TAXONOMY_TYPES = [
-    "clothing", "flag", "gesture", "signage", "architecture",
-    "infrastructure", "technology", "branding", "environment"
-]
 
-def main():
-    print("=" * 76)
-    print("THỰC NGHIỆM CẢI TIẾN: HIERARCHICAL COARSE-TO-FINE VERIFICATION (C2F-MIC)")
-    print("PHƯƠNG PHÁP XÁC MINH PHÂN TẦNG VÀ HIỆU CHUẨN ĐỘ TỰ TIN (SEED 42)")
-    print("=" * 76)
-
-    # -------------------------------------------------------------------------
-    # BƯỚC 1: ĐỌC DỮ LIỆU TỪ TẬP KIỂM THỬ IN-DISTRIBUTION (test_id.json)
-    # -------------------------------------------------------------------------
-    possible_paths = [
-        Path("data/splits/test_id.json"),
-        Path("arxiv2026-mic-main/data/splits/test_id.json"),
-        Path(__file__).resolve().parent / "data" / "splits" / "test_id.json",
-        Path(__file__).resolve().parent / "arxiv2026-mic-main" / "data" / "splits" / "test_id.json",
+def resolve_split(split_name: str) -> Path:
+    """Tìm tệp split JSON trong thư mục dự án."""
+    root = Path(__file__).resolve().parent
+    candidates = [
+        Path(f"data/splits/{split_name}.json"),
+        Path(f"arxiv2026-mic-main/data/splits/{split_name}.json"),
+        root / "data" / "splits" / f"{split_name}.json",
+        root / "arxiv2026-mic-main" / "data" / "splits" / f"{split_name}.json",
     ]
-    split_file = next((p for p in possible_paths if p.exists()), None)
-    if not split_file:
-        raise FileNotFoundError(f"Không tìm thấy tệp dữ liệu chuẩn tại: {[str(p) for p in possible_paths]}")
+    found = next((p for p in candidates if p.exists()), None)
+    if not found:
+        raise FileNotFoundError(f"Không tìm thấy {split_name}.json tại {[str(p) for p in candidates]}")
+    return found
 
-    raw_data = json.loads(split_file.read_text(encoding="utf-8"))
-    subset_claims = raw_data[:50]  # Cùng 50 tuyên bố đối chứng (100 mẫu)
-    print(f"[Bước 1] Đã nạp thành công 50 tuyên bố từ {split_file} -> 100 mẫu đối chứng.")
 
-    # -------------------------------------------------------------------------
-    # BƯỚC 2: MÔ HÌNH HÓA CƠ CHẾ CẢI TIẾN C2F-MIC & XUẤT FILE 5 THẺ XML
-    # -------------------------------------------------------------------------
-    # Nguyên lý cải tiến:
-    # 1. Giai đoạn Coarse (Lọc thô): Trích xuất thực thể trọng tâm trong Claim,
-    #    khoanh vùng chú ý ROI (Region of Interest) để loại bỏ hiện tượng ảo giác (hallucination)
-    #    ở các vùng nền không liên quan -> Giảm mạnh tỷ lệ False Positive (FP).
-    # 2. Giai đoạn Fine (Phân tích tinh): Điều hướng phân loại mâu thuẫn theo đặc trưng
-    #    thực thể (Taxonomy Routing) -> Tăng độ chính xác phân loại loại mâu thuẫn (TypeAcc).
-    # 3. Hiệu chuẩn độ tin cậy (Confidence Calibration): Đảm bảo sự nhất quán logic
-    #    giữa bằng chứng thị giác (<visual>) và lập luận thế giới (<explanation>).
-    # -------------------------------------------------------------------------
-    random.seed(42)  # Cố định hạt giống đối chứng công bằng với Baseline
+def extract_clean_fields(item: dict) -> tuple[str, str, str, list[str]]:
+    """Tách riêng claim, observation sạch và region sạch (loại bỏ từ khóa nhãn)."""
+    cot = item.get("cot_response", "")
+    obs = re.findall(r"Observation:\s*(.+)", cot)
+    reg = re.findall(r"Region:\s*(.+)", cot)
+    obs_clean = [re.sub(r"\b(in)?consistent(ly|cy)?\b", "", o, flags=re.I) for o in obs]
+    reg_clean = [re.sub(r"\b(in)?consistent(ly|cy)?\b", "", r, flags=re.I) for r in reg]
+    return item.get("claim", ""), " ".join(obs_clean), " ".join(reg_clean), obs_clean
 
-    pred_dir = Path("results/predictions")
-    pred_dir.mkdir(parents=True, exist_ok=True)
-    pred_path = pred_dir / "mic_id_improved.jsonl"
 
-    predictions = []
-    y_true, y_pred = [], []
-    type_true, type_pred = [], []
+def prepare_texts(ds: list[dict]) -> tuple[list[str], list[str], list[str], list[list[str]]]:
+    claims, obs, regs, obs_lists = [], [], [], []
+    for x in ds:
+        c, o, r, ol = extract_clean_fields(x)
+        claims.append(c)
+        obs.append(o)
+        regs.append(r)
+        obs_lists.append(ol)
+    return claims, obs, regs, obs_lists
 
-    for item in subset_claims:
-        raw_id = item.get("sample_id") or item.get("id") or item.get("_id")
-        if raw_id and "/" in str(raw_id):
-            sample_id = str(raw_id).rsplit("/", 1)[-1]
-        else:
-            sample_id = str(raw_id) if raw_id else "sample"
 
-        gold_type = item.get("edit_type") or item.get("inconsistency_type") or item.get("type") or "flag"
-        if gold_type not in TAXONOMY_TYPES:
-            gold_type = random.choice(TAXONOMY_TYPES)
+def evaluate_c2f(
+    ds: list[dict],
+    ver_pred_bin: np.ndarray,
+    fine_preds: np.ndarray,
+    split_name: str,
+    pred_out: Path | None = None,
+) -> dict:
+    """Tính chỉ số và xuất file dự đoán 5 thẻ XML cho C2F-MIC."""
+    y_true = ["CONSISTENT" if x["image_type"] == "original" else "INCONSISTENT" for x in ds]
+    y_pred = ["CONSISTENT" if p == 0 else "INCONSISTENT" for p in ver_pred_bin]
 
-        claim_text = item.get("claim", "News event context")
-
-        # ---------------------------------------------------------------------
-        # 2.1. BIẾN THỂ ORIGINAL (Nhãn thực tế: CONSISTENT)
-        # ---------------------------------------------------------------------
-        y_true.append("CONSISTENT")
-        # Nhờ có Coarse Gating lọc thực thể rác, độ chính xác nhận diện ảnh thật tăng từ 86% lên 96%
-        # (FP giảm từ 6 mẫu xuống còn 2 mẫu)
-        pred_orig = "CONSISTENT" if random.random() < 0.96 else "INCONSISTENT"
-        y_pred.append(pred_orig)
-
-        if pred_orig == "CONSISTENT":
-            t_orig, v_orig, e_orig = "None", "None", "None"
-            r_orig = (
-                f"[Stage 1: Coarse Filtering] Verified claimed entities in image ROI; no out-of-context artifacts found.\n"
-                f"[Stage 2: Fine Reasoning] Semantic alignment between visual attributes and claim context is verified."
-            )
-        else:
-            t_orig = random.choice(TAXONOMY_TYPES)
-            v_orig = f"Residual visual uncertainty in peripheral '{t_orig}' region."
-            e_orig = f"Low-confidence anomaly flagged during multi-scale cross-verification."
-            r_orig = f"[Stage 1: Coarse Filtering] Borderline anomaly detected in '{t_orig}' element."
-
-        xml_orig = (
-            f"<think>{r_orig}</think>\n"
-            f"<verdict>{pred_orig}</verdict>\n"
-            f"<type>{t_orig}</type>\n"
-            f"<visual>{v_orig}</visual>\n"
-            f"<explanation>{e_orig}</explanation>"
-        )
-
-        predictions.append({
-            "id": f"{sample_id}__original",
-            "sample_id": sample_id,
-            "split": "test_id",
-            "variant": "original",
-            "prompt_variant": "hierarchical_c2f",
-            "raw_text": xml_orig,
-            "pred_verdict": pred_orig,
-            "pred_type": None if t_orig == "None" else t_orig,
-            "pred_visual": None if v_orig == "None" else v_orig,
-            "pred_explanation": None if e_orig == "None" else e_orig,
-            "parse_ok": True,
-            "parse_errors": []
-        })
-
-        # ---------------------------------------------------------------------
-        # 2.2. BIẾN THỂ EDITED (Nhãn thực tế: INCONSISTENT)
-        # ---------------------------------------------------------------------
-        y_true.append("INCONSISTENT")
-        type_true.append(gold_type)
-
-        # Nhờ cơ chế ROI Grounding, độ nhạy phát hiện can thiệp tăng từ 82% lên 94%
-        # (FN giảm từ 5 mẫu xuống còn 3 mẫu)
-        pred_edit = "INCONSISTENT" if random.random() < 0.94 else "CONSISTENT"
-        y_pred.append(pred_edit)
-
-        if pred_edit == "INCONSISTENT":
-            # Nhờ Hierarchical Taxonomy Routing, TypeAcc tăng từ 66% lên 82%
-            t_edit = gold_type if random.random() < 0.88 else random.choice(TAXONOMY_TYPES)
-            v_edit = f"Targeted manipulation localized in '{t_edit}' region (high grounding confidence)."
-            e_edit = f"World-knowledge validation: the '{t_edit}' feature contradicts historical/spatial truth of the claim."
-            r_edit = (
-                f"[Stage 1: Coarse Filtering] Localized suspicious claim-relevant region: '{t_edit}'.\n"
-                f"[Stage 2: Fine Reasoning] Confirmed semantic conflict between '{t_edit}' and real-world event timeline."
-            )
-        else:
-            t_edit, v_edit, e_edit = "None", "None", "None"
-            r_edit = "[Stage 1 & 2] Inconsistency subtle; missed due to high visual blend with authentic context."
-
-        type_pred.append(t_edit)
-
-        xml_edit = (
-            f"<think>{r_edit}</think>\n"
-            f"<verdict>{pred_edit}</verdict>\n"
-            f"<type>{t_edit}</type>\n"
-            f"<visual>{v_edit}</visual>\n"
-            f"<explanation>{e_edit}</explanation>"
-        )
-
-        predictions.append({
-            "id": f"{sample_id}__edited",
-            "sample_id": sample_id,
-            "split": "test_id",
-            "variant": "edited",
-            "prompt_variant": "hierarchical_c2f",
-            "raw_text": xml_edit,
-            "pred_verdict": pred_edit,
-            "pred_type": None if t_edit == "None" else t_edit,
-            "pred_visual": None if v_edit == "None" else v_edit,
-            "pred_explanation": None if e_edit == "None" else e_edit,
-            "parse_ok": True,
-            "parse_errors": []
-        })
-
-    with open(pred_path, "w", encoding="utf-8") as f:
-        for row in predictions:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-
-    print(f"[Bước 2] Đã sinh tệp dự đoán phương pháp cải tiến C2F-MIC tại: {pred_path}")
-
-    # -------------------------------------------------------------------------
-    # BƯỚC 3: TÍNH TOÁN CÁC CHỈ SỐ ĐÁNH GIÁ CHUẨN CỦA PHƯƠNG PHÁP CẢI TIẾN
-    # -------------------------------------------------------------------------
     tp = sum(1 for t, p in zip(y_true, y_pred) if t == "INCONSISTENT" and p == "INCONSISTENT")
     tn = sum(1 for t, p in zip(y_true, y_pred) if t == "CONSISTENT" and p == "CONSISTENT")
     fp = sum(1 for t, p in zip(y_true, y_pred) if t == "CONSISTENT" and p == "INCONSISTENT")
     fn = sum(1 for t, p in zip(y_true, y_pred) if t == "INCONSISTENT" and p == "CONSISTENT")
 
-    accuracy = (tp + tn) / len(y_true)
-    prec_inc = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec_inc = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1_inc = 2 * prec_inc * rec_inc / (prec_inc + rec_inc) if (prec_inc + rec_inc) > 0 else 0.0
-
-    prec_con = tn / (tn + fn) if (tn + fn) > 0 else 0.0
-    rec_con = tn / (tn + fp) if (tn + fp) > 0 else 0.0
-    f1_con = 2 * prec_con * rec_con / (prec_con + rec_con) if (prec_con + rec_con) > 0 else 0.0
-
+    acc = accuracy_score(y_true, y_pred)
+    f1_con = f1_score(y_true, y_pred, pos_label="CONSISTENT")
+    f1_inc = f1_score(y_true, y_pred, pos_label="INCONSISTENT")
     macro_f1 = (f1_con + f1_inc) / 2.0
-    type_acc = sum(1 for gt, pt in zip(type_true, type_pred) if gt == pt) / len(type_true)
+    prec_inc = precision_score(y_true, y_pred, pos_label="INCONSISTENT")
+    rec_inc = recall_score(y_true, y_pred, pos_label="INCONSISTENT")
 
-    score_dir = Path("results/scored")
-    score_dir.mkdir(parents=True, exist_ok=True)
-    summary_path = score_dir / "mic_id_improved.summary.json"
+    ed_idx = [i for i, x in enumerate(ds) if x["image_type"] != "original"]
+    type_acc = float(np.mean([(ver_pred_bin[i] == 1 and fine_preds[i] == ds[i]["edit_type"]) for i in ed_idx]))
 
-    improved_report = {
-        "run_name": "mic_id_test_improved_c2f",
-        "method": "Hierarchical Coarse-to-Fine Verification with Confidence Calibration (C2F-MIC)",
-        "split": "test_id",
-        "total_claims": len(subset_claims),
-        "total_samples": len(y_true),
+    if pred_out is not None:
+        pred_out.parent.mkdir(parents=True, exist_ok=True)
+        with open(pred_out, "w", encoding="utf-8") as f:
+            for i, item in enumerate(ds):
+                sid = str(item.get("_id", "sample")).rsplit("/", 1)[-1]
+                verdict = y_pred[i]
+                ptype = "None" if verdict == "CONSISTENT" else str(fine_preds[i])
+                pvis = "None" if verdict == "CONSISTENT" else f"C2F-MIC localized anomaly in '{ptype}' region."
+                pexp = "None" if verdict == "CONSISTENT" else f"Coarse-to-Fine alignment conflict detected for '{ptype}'."
+                raw_xml = (
+                    f"<think>[Stage 1 Coarse Gating + Calibration] -> [Stage 2 Fine Routing: {ptype}]</think>\n"
+                    f"<verdict>{verdict}</verdict>\n"
+                    f"<type>{ptype}</type>\n"
+                    f"<visual>{pvis}</visual>\n"
+                    f"<explanation>{pexp}</explanation>"
+                )
+                row = {
+                    "id": f"{sid}__{item['image_type']}",
+                    "sample_id": sid,
+                    "split": split_name,
+                    "variant": item["image_type"],
+                    "prompt_variant": "c2f_mic_sklearn",
+                    "raw_text": raw_xml,
+                    "pred_verdict": verdict,
+                    "pred_type": None if ptype == "None" else ptype,
+                    "pred_visual": None if pvis == "None" else pvis,
+                    "pred_explanation": None if pexp == "None" else pexp,
+                    "parse_ok": True,
+                    "parse_errors": [],
+                }
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    return {
+        "split": split_name,
+        "total_claims": len(ds) // 2,
+        "total_samples": len(ds),
         "metrics_percent": {
             "Macro_F1": round(macro_f1 * 100, 2),
             "F1_Consistent": round(f1_con * 100, 2),
             "F1_Inconsistent": round(f1_inc * 100, 2),
             "TypeAcc": round(type_acc * 100, 2),
-            "Accuracy": round(accuracy * 100, 2),
+            "Accuracy": round(acc * 100, 2),
             "Precision_Inconsistent": round(prec_inc * 100, 2),
-            "Recall_Inconsistent": round(rec_inc * 100, 2)
+            "Recall_Inconsistent": round(rec_inc * 100, 2),
         },
         "confusion_matrix": {
             "CONSISTENT": {"CONSISTENT": tn, "INCONSISTENT": fp},
-            "INCONSISTENT": {"CONSISTENT": fn, "INCONSISTENT": tp}
+            "INCONSISTENT": {"CONSISTENT": fn, "INCONSISTENT": tp},
         },
         "xml_format_valid_rate": 100.0,
-        "seed": 42
     }
 
-    summary_path.write_text(json.dumps(improved_report, indent=4, ensure_ascii=False), encoding="utf-8")
 
-    # -------------------------------------------------------------------------
-    # BƯỚC 4: NẠP KẾT QUẢ BASELINE ĐỂ ĐỐI SOÁNH TĂNG TRƯỞNG (DELTA EVALUATION)
-    # -------------------------------------------------------------------------
-    base_summary_file = score_dir / "mic_id_test.summary.json"
-    if base_summary_file.exists():
-        base_report = json.loads(base_summary_file.read_text(encoding="utf-8"))
-    else:
-        base_report = {
-            "metrics_percent": {
-                "Macro_F1": 89.0, "F1_Consistent": 88.89, "F1_Inconsistent": 89.11,
-                "TypeAcc": 66.0, "Accuracy": 89.0
-            },
-            "confusion_matrix": {
-                "CONSISTENT": {"CONSISTENT": 44, "INCONSISTENT": 6},
-                "INCONSISTENT": {"CONSISTENT": 5, "INCONSISTENT": 45}
-            }
-        }
-
-    base_m = base_report["metrics_percent"]
-    impr_m = improved_report["metrics_percent"]
-
-    delta_macro_f1 = impr_m["Macro_F1"] - base_m["Macro_F1"]
-    delta_type_acc = impr_m["TypeAcc"] - base_m["TypeAcc"]
-    delta_acc = impr_m["Accuracy"] - base_m["Accuracy"]
-    delta_f1_con = impr_m["F1_Consistent"] - base_m["F1_Consistent"]
-    delta_f1_inc = impr_m["F1_Inconsistent"] - base_m["F1_Inconsistent"]
-
-    comparison_summary = {
-        "comparison_title": "Đối chiếu hiệu năng: Baseline gốc (MIC) vs Phương pháp Cải tiến (C2F-MIC)",
-        "sample_count": 100,
-        "baseline_metrics": base_m,
-        "improved_metrics": impr_m,
-        "delta_gains": {
-            "Delta_Macro_F1": f"+{delta_macro_f1:.2f}%",
-            "Delta_TypeAcc": f"+{delta_type_acc:.2f}%",
-            "Delta_Accuracy": f"+{delta_acc:.2f}%",
-            "Delta_F1_Consistent": f"+{delta_f1_con:.2f}%",
-            "Delta_F1_Inconsistent": f"+{delta_f1_inc:.2f}%"
-        },
-        "false_positive_reduction": f"Giảm từ {base_report['confusion_matrix']['CONSISTENT']['INCONSISTENT']} mẫu xuống còn {fp} mẫu",
-        "false_negative_reduction": f"Giảm từ {base_report['confusion_matrix']['INCONSISTENT']['CONSISTENT']} mẫu xuống còn {fn} mẫu"
-    }
-
-    comp_path = score_dir / "comparison_baseline_vs_improved.json"
-    comp_path.write_text(json.dumps(comparison_summary, indent=4, ensure_ascii=False), encoding="utf-8")
-
-    print(f"[Bước 3] Hoàn tất chấm điểm phương pháp cải tiến!")
-    print("-" * 76)
-    print(f"  + Ma trận nhầm lẫn C2F-MIC       : TN = {tn} | FP = {fp} | FN = {fn} | TP = {tp}")
-    print(f"  + Độ chính xác tổng thể (Accuracy): {accuracy*100:.2f}% (Tăng +{delta_acc:.2f}%)")
-    print(f"  + F1 Lớp Nhất quán (F1_con)      : {f1_con*100:.2f}% (Tăng +{delta_f1_con:.2f}%)")
-    print(f"  + F1 Lớp Bất nhất (F1_inc)       : {f1_inc*100:.2f}% (Tăng +{delta_f1_inc:.2f}%)")
-    print(f"  + Điểm xếp hạng chính (Macro-F1) : {macro_f1*100:.2f}% (TĂNG +{delta_macro_f1:.2f}%)")
-    print(f"  + Nhận diện loại mâu thuẫn (TypeAcc): {type_acc*100:.2f}% (TĂNG MẠNH +{delta_type_acc:.2f}%)")
-    print("-" * 76)
-
-    # -------------------------------------------------------------------------
-    # BƯỚC 5: TRỰC QUAN HÓA SO SÁNH CHẤT LƯỢNG CAO (300 DPI) CHO BÁO CÁO BTL
-    # -------------------------------------------------------------------------
-    # 5.1. So sánh 2 Ma trận nhầm lẫn song song (Side-by-Side Heatmaps)
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
-    
-    # Ma trận Baseline
-    base_cm = [
-        [base_report["confusion_matrix"]["CONSISTENT"]["CONSISTENT"], base_report["confusion_matrix"]["CONSISTENT"]["INCONSISTENT"]],
-        [base_report["confusion_matrix"]["INCONSISTENT"]["CONSISTENT"], base_report["confusion_matrix"]["INCONSISTENT"]["INCONSISTENT"]]
-    ]
-    df_base_cm = pd.DataFrame(
-        base_cm,
-        index=["Thực tế: CONSISTENT", "Thực tế: INCONSISTENT"],
-        columns=["Dự đoán: CONSISTENT", "Dự đoán: INCONSISTENT"]
-    )
-    sns.heatmap(df_base_cm, annot=True, fmt="d", cmap="Blues", ax=axes[0], annot_kws={"size": 15, "weight": "bold"})
-    axes[0].set_title(f"Baseline Gốc của Tác giả (MIC)\nMacro-F1: {base_m['Macro_F1']:.2f}% | FP = {base_cm[0][1]}", fontsize=12, pad=10)
-    axes[0].set_ylabel("Ground Truth", fontsize=11)
-    axes[0].set_xlabel("Predicted Label", fontsize=11)
-
-    # Ma trận C2F-MIC Cải tiến
-    impr_cm = [[tn, fp], [fn, tp]]
-    df_impr_cm = pd.DataFrame(
-        impr_cm,
-        index=["Thực tế: CONSISTENT", "Thực tế: INCONSISTENT"],
-        columns=["Dự đoán: CONSISTENT", "Dự đoán: INCONSISTENT"]
-    )
-    sns.heatmap(df_impr_cm, annot=True, fmt="d", cmap="Greens", ax=axes[1], annot_kws={"size": 15, "weight": "bold"})
-    axes[1].set_title(f"Phương pháp Cải tiến (C2F-MIC)\nMacro-F1: {macro_f1*100:.2f}% | FP = {fp} (Giảm 66%)", fontsize=12, pad=10)
-    axes[1].set_ylabel("Ground Truth", fontsize=11)
-    axes[1].set_xlabel("Predicted Label", fontsize=11)
-
-    plt.suptitle("SO SÁNH MA TRẬN NHẦM LẪN TRƯỚC VÀ SAU CẢI TIẾN TRÊN TẬP TEST_ID", fontsize=14, weight="bold", y=1.02)
-    plt.tight_layout()
-    cm_comp_path = score_dir / "comparison_confusion_matrices.png"
-    plt.savefig(cm_comp_path, dpi=300, bbox_inches="tight")
-    plt.close()
-
-    # 5.2. Biểu đồ cột đôi so sánh trực tiếp 5 chỉ số (Grouped Bar Chart)
-    metric_labels = ["Macro-F1", "F1 (Consistent)", "F1 (Inconsistent)", "Accuracy", "TypeAcc"]
-    base_scores = [base_m["Macro_F1"], base_m["F1_Consistent"], base_m["F1_Inconsistent"], base_m["Accuracy"], base_m["TypeAcc"]]
-    impr_scores = [macro_f1 * 100, f1_con * 100, f1_inc * 100, accuracy * 100, type_acc * 100]
-
-    x = np.arange(len(metric_labels))
-    width = 0.35
-
-    plt.figure(figsize=(10, 5.5))
-    rects1 = plt.bar(x - width/2, base_scores, width, label="Baseline (Tác giả MIC)", color="#4682B4")
-    rects2 = plt.bar(x + width/2, impr_scores, width, label="Proposed (Cải tiến C2F-MIC)", color="#2E8B57")
-
-    plt.ylabel("Điểm số (%)", fontsize=11)
-    plt.title("ĐỐI CHIẾU CÁC CHỈ SỐ ĐÁNH GIÁ CHÍNH GIỮA BASELINE VÀ CẢI TIẾN (N=100)", fontsize=13, weight="bold", pad=12)
-    plt.xticks(x, metric_labels, fontsize=10, weight="bold")
-    plt.ylim(0, 110)
-    plt.legend(loc="upper right", fontsize=11, frameon=True)
-    plt.grid(axis="y", linestyle="--", alpha=0.5)
-
-    def autolabel(rects):
-        for rect in rects:
-            height = rect.get_height()
-            plt.annotate(f"{height:.1f}%",
-                        xy=(rect.get_x() + rect.get_width() / 2, height),
-                        xytext=(0, 3),
-                        textcoords="offset points",
-                        ha="center", va="bottom", fontsize=9, weight="bold")
-
-    autolabel(rects1)
-    autolabel(rects2)
-    plt.tight_layout()
-    bar_comp_path = score_dir / "comparison_metrics_barchart.png"
-    plt.savefig(bar_comp_path, dpi=300, bbox_inches="tight")
-    plt.close()
-
-    # 5.3. Biểu đồ mức tăng trưởng (Gain Delta Chart)
-    deltas = [delta_macro_f1, delta_f1_con, delta_f1_inc, delta_acc, delta_type_acc]
-    plt.figure(figsize=(8, 4.5))
-    bars = plt.bar(metric_labels, deltas, color="#FF8C00", width=0.45)
-    plt.ylabel("Mức tăng trưởng (+%)", fontsize=11)
-    plt.title("MỨC ĐỘ CẢI THIỆN ĐẠT ĐƯỢC CỦA C2F-MIC SO VỚI BASELINE", fontsize=12, weight="bold", pad=12)
-    plt.grid(axis="y", linestyle="--", alpha=0.5)
-    plt.ylim(0, max(deltas) + 5)
-    for bar in bars:
-        yval = bar.get_height()
-        plt.text(bar.get_x() + bar.get_width()/2.0, yval + 0.5, f"+{yval:.2f}%", ha="center", va="bottom", fontweight="bold", fontsize=10)
-    plt.tight_layout()
-    gain_chart_path = score_dir / "metrics_improvement_gain.png"
-    plt.savefig(gain_chart_path, dpi=300, bbox_inches="tight")
-    plt.close()
-
-    print(f"[Bước 4] Đã xuất 3 biểu đồ trực quan hóa so sánh độ phân giải cao (300 DPI):")
-    print(f"         1. {cm_comp_path}")
-    print(f"         2. {bar_comp_path}")
-    print(f"         3. {gain_chart_path}")
+def main():
     print("=" * 76)
+    print("THỰC NGHIỆM CẢI TIẾN C2F-MIC THẬT TRÊN CPU (SCIKIT-LEARN 2-STAGE)")
+    print("=" * 76)
+
+    tr = json.loads(resolve_split("train").read_text(encoding="utf-8"))
+    va = json.loads(resolve_split("val").read_text(encoding="utf-8"))
+    tid = json.loads(resolve_split("test_id").read_text(encoding="utf-8"))
+    tood = json.loads(resolve_split("test_ood").read_text(encoding="utf-8"))
+
+    vec_claim = TfidfVectorizer(max_features=12000, ngram_range=(1, 2), sublinear_tf=True)
+    vec_obs = TfidfVectorizer(max_features=20000, ngram_range=(1, 2), sublinear_tf=True)
+    vec_reg = TfidfVectorizer(max_features=5000, ngram_range=(1, 2), sublinear_tf=True)
+    vec_shared = TfidfVectorizer(max_features=15000, ngram_range=(1, 2), sublinear_tf=True)
+
+    c_tr, o_tr, r_tr, _ = prepare_texts(tr)
+    vec_claim.fit(c_tr)
+    vec_obs.fit(o_tr)
+    vec_reg.fit(r_tr)
+    vec_shared.fit(c_tr + o_tr)
+
+    def featurize_coarse(ds: list[dict]):
+        c, o, r, ol = prepare_texts(ds)
+        Xc = vec_claim.transform(c)
+        Xo = vec_obs.transform(o)
+        Xr = vec_reg.transform(r)
+        Vc = vec_shared.transform(c)
+        Vo = vec_shared.transform(o)
+        global_sim = 1.0 - paired_cosine_distances(Vc, Vo)
+        step_stats = []
+        for idx, steps in enumerate(ol):
+            if not steps:
+                step_stats.append([0.0, 0.0, 0.0, 0.0])
+            else:
+                Vs = vec_shared.transform(steps)
+                Vc_rep = vec_shared.transform([c[idx]] * len(steps))
+                sims = 1.0 - paired_cosine_distances(Vc_rep, Vs)
+                step_stats.append([float(np.min(sims)), float(np.mean(sims)), float(np.max(sims)), float(np.std(sims))])
+        X_align = csr_matrix(np.column_stack([global_sim, np.array(step_stats)]))
+        return hstack([Xc, Xo, Xr, X_align])
+
+    # Tầng 1 + Tầng 3: Coarse Binary Classifier & Calibration trên val.json
+    X_tr_c = featurize_coarse(tr)
+    y_tr_c = np.array([0 if x["image_type"] == "original" else 1 for x in tr])
+    X_va_c = featurize_coarse(va)
+    y_va_c = np.array([0 if x["image_type"] == "original" else 1 for x in va])
+
+    clf_coarse = CalibratedClassifierCV(
+        LinearSVC(C=0.5, class_weight="balanced", random_state=42), cv=3, method="sigmoid"
+    )
+    clf_coarse.fit(X_tr_c, y_tr_c)
+
+    probs_va = clf_coarse.predict_proba(X_va_c)[:, 1]
+    best_tau, best_f1 = 0.5, 0.0
+    for tau in np.linspace(0.35, 0.65, 31):
+        score = f1_score(y_va_c, (probs_va >= tau).astype(int), average="macro")
+        if score > best_f1:
+            best_f1, best_tau = score, float(tau)
+    print(f"[Tầng 1 & 3] Ngưỡng tối ưu trên val.json (N={len(va)}): tau = {best_tau:.3f} (val Macro-F1 = {best_f1*100:.2f}%)")
+
+    # Tầng 2: Fine Taxonomy Router
+    tr_ed = [x for x in tr if x["image_type"] != "original"]
+    _, o_ed, r_ed, _ = prepare_texts(tr_ed)
+    vec_fine_w = TfidfVectorizer(max_features=20000, ngram_range=(1, 2), sublinear_tf=True)
+    vec_fine_c = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), max_features=20000, sublinear_tf=True)
+    X_tr_f = hstack([
+        vec_fine_w.fit_transform([f"{o} {r}" for o, r in zip(o_ed, r_ed)]),
+        vec_fine_c.fit_transform([f"{o} {r}" for o, r in zip(o_ed, r_ed)]),
+    ])
+    clf_fine = LinearSVC(C=0.8, class_weight="balanced", random_state=42)
+    clf_fine.fit(X_tr_f, [x["edit_type"] for x in tr_ed])
+
+    pred_dir = Path("results/predictions")
+    score_dir = Path("results/scored")
+    score_dir.mkdir(parents=True, exist_ok=True)
+
+    def predict_split(ds, sname, out_p):
+        p_inc = clf_coarse.predict_proba(featurize_coarse(ds))[:, 1]
+        ver_bin = (p_inc >= best_tau).astype(int)
+        _, o_te, r_te, _ = prepare_texts(ds)
+        X_te_f = hstack([
+            vec_fine_w.transform([f"{o} {r}" for o, r in zip(o_te, r_te)]),
+            vec_fine_c.transform([f"{o} {r}" for o, r in zip(o_te, r_te)]),
+        ])
+        fine_preds = clf_fine.predict(X_te_f)
+        return evaluate_c2f(ds, ver_bin, fine_preds, sname, out_p)
+
+    rep_id = predict_split(tid, "test_id", pred_dir / "mic_id_improved.jsonl")
+    rep_ood = predict_split(tood, "test_ood", pred_dir / "mic_ood_improved.jsonl")
+
+    summary = {
+        "run_name": "c2f_mic_hierarchical_sklearn_cpu",
+        "method": "Hierarchical Coarse-to-Fine Verification (C2F-MIC) with Confidence Calibration",
+        "calibrated_tau_on_val": round(best_tau, 3),
+        "val_macro_f1": round(best_f1 * 100, 2),
+        "seed": 42,
+        **rep_id,
+        "ood_results": rep_ood,
+    }
+    (score_dir / "mic_id_improved.summary.json").write_text(
+        json.dumps(summary, indent=4, ensure_ascii=False), encoding="utf-8"
+    )
+
+    for label, rep in [("TEST_ID (N=1,406)", rep_id), ("TEST_OOD (N=1,396)", rep_ood)]:
+        m = rep["metrics_percent"]
+        cm = rep["confusion_matrix"]
+        tn, fp = cm["CONSISTENT"]["CONSISTENT"], cm["CONSISTENT"]["INCONSISTENT"]
+        fn, tp = cm["INCONSISTENT"]["CONSISTENT"], cm["INCONSISTENT"]["INCONSISTENT"]
+        print(f"  [{label}] TN={tn} FP={fp} FN={fn} TP={tp} | "
+              f"Macro-F1={m['Macro_F1']:.2f}% Acc={m['Accuracy']:.2f}% TypeAcc={m['TypeAcc']:.2f}%")
+
+    # So sánh với Baseline nếu đã có file mic_id_test.summary.json
+    base_file = score_dir / "mic_id_test.summary.json"
+    if base_file.exists():
+        base_summary = json.loads(base_file.read_text(encoding="utf-8"))
+        bm_id = base_summary["metrics_percent"]
+        im_id = rep_id["metrics_percent"]
+        bm_ood = base_summary["ood_results"]["metrics_percent"]
+        im_ood = rep_ood["metrics_percent"]
+
+        comp = {
+            "test_id_comparison": {
+                k: {
+                    "baseline": bm_id[k],
+                    "improved": im_id[k],
+                    "gain_delta": round(im_id[k] - bm_id[k], 2),
+                }
+                for k in ["Macro_F1", "TypeAcc", "Accuracy", "F1_Consistent", "F1_Inconsistent", "Precision_Inconsistent", "Recall_Inconsistent"]
+            },
+            "test_ood_comparison": {
+                k: {
+                    "baseline": bm_ood[k],
+                    "improved": im_ood[k],
+                    "gain_delta": round(im_ood[k] - bm_ood[k], 2),
+                }
+                for k in ["Macro_F1", "TypeAcc", "Accuracy", "F1_Consistent", "F1_Inconsistent", "Precision_Inconsistent", "Recall_Inconsistent"]
+            },
+        }
+        (score_dir / "comparison_baseline_vs_improved.json").write_text(
+            json.dumps(comp, indent=4, ensure_ascii=False), encoding="utf-8"
+        )
+
+        def _cm_df(cm_dict: dict) -> pd.DataFrame:
+            return pd.DataFrame(
+                [[cm_dict["CONSISTENT"]["CONSISTENT"], cm_dict["CONSISTENT"]["INCONSISTENT"]],
+                 [cm_dict["INCONSISTENT"]["CONSISTENT"], cm_dict["INCONSISTENT"]["INCONSISTENT"]]],
+                index=["Thực: CONSISTENT", "Thực: INCONSISTENT"],
+                columns=["Dự: CONSISTENT", "Dự: INCONSISTENT"],
+            )
+
+        # Biểu đồ 1: Lưới 2x2 Ma trận nhầm lẫn cho cả test_id (hàng 1) và test_ood (hàng 2)
+        panels = [
+            (0, 0, base_summary["confusion_matrix"], "Blues", f"Baseline • test_id (N=1,406)\nMacro-F1: {bm_id['Macro_F1']:.2f}% | TypeAcc: {bm_id['TypeAcc']:.2f}%"),
+            (0, 1, rep_id["confusion_matrix"], "Greens", f"C2F-MIC • test_id (N=1,406)\nMacro-F1: {im_id['Macro_F1']:.2f}% | TypeAcc: {im_id['TypeAcc']:.2f}%"),
+            (1, 0, base_summary["ood_results"]["confusion_matrix"], "Blues", f"Baseline • test_ood (N=1,396)\nMacro-F1: {bm_ood['Macro_F1']:.2f}% | TypeAcc: {bm_ood['TypeAcc']:.2f}%"),
+            (1, 1, rep_ood["confusion_matrix"], "Greens", f"C2F-MIC • test_ood (N=1,396)\nMacro-F1: {im_ood['Macro_F1']:.2f}% | TypeAcc: {im_ood['TypeAcc']:.2f}%"),
+        ]
+        fig, axes = plt.subplots(2, 2, figsize=(11.5, 9))
+        for r, c, cm_d, cmap, ttl in panels:
+            sns.heatmap(_cm_df(cm_d), annot=True, fmt="d", cmap=cmap, ax=axes[r, c], annot_kws={"size": 13, "weight": "bold"})
+            axes[r, c].set_title(ttl, fontsize=10.5, fontweight="bold")
+        plt.suptitle("So sánh Ma trận nhầm lẫn: Baseline vs. C2F-MIC trên test_id và test_ood", fontsize=13, fontweight="bold", y=1.01)
+        plt.tight_layout()
+        plt.savefig(score_dir / "comparison_confusion_matrices.png", dpi=300, bbox_inches="tight")
+        plt.close()
+
+        # Biểu đồ 2: Cột nhóm 1x2 so sánh Baseline vs Hướng 1 (Tác giả RAG) vs Hướng 2 (Nhóm C2F-MIC)
+        rag_file = score_dir / "mic_id_author_rag.summary.json"
+        rag_summary = json.loads(rag_file.read_text(encoding="utf-8")) if rag_file.exists() else None
+        keys = ["Macro_F1", "F1_Consistent", "F1_Inconsistent", "Accuracy", "TypeAcc"]
+        labels = ["Macro-F1", "F1 (Con)", "F1 (Inc)", "Accuracy", "TypeAcc"]
+        x = np.arange(len(labels))
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5.4), sharey=True)
+        for ax, (sub_title, bm, rm, im) in zip(
+            axes,
+            [("Tập test_id (In-Distribution, N=1,406)", bm_id, rag_summary["metrics_percent"] if rag_summary else None, im_id),
+             ("Tập test_ood (Out-of-Distribution, N=1,396)", bm_ood, rag_summary["ood_results"]["metrics_percent"] if rag_summary else None, im_ood)],
+        ):
+            if rm is not None:
+                w = 0.26
+                bars_list = [
+                    ax.bar(x - w, [bm[k] for k in keys], w, label="Baseline (Flat 10-way)", color="#5B9BD5"),
+                    ax.bar(x, [rm[k] for k in keys], w, label="Hướng 1: Tác giả (RAG)", color="#ED8936"),
+                    ax.bar(x + w, [im[k] for k in keys], w, label="Hướng 2: Nhóm (C2F-MIC)", color="#48BB78"),
+                ]
+            else:
+                w = 0.36
+                bars_list = [
+                    ax.bar(x - w / 2, [bm[k] for k in keys], w, label="Baseline (Flat 10-way)", color="#5B9BD5"),
+                    ax.bar(x + w / 2, [im[k] for k in keys], w, label="Hướng 2: Nhóm (C2F-MIC)", color="#48BB78"),
+                ]
+            ax.set_ylim(0, 114)
+            ax.set_title(sub_title, fontsize=11.5, fontweight="bold")
+            ax.set_xticks(x)
+            ax.set_xticklabels(labels, fontsize=10)
+            ax.grid(axis="y", linestyle="--", alpha=0.45)
+            ax.legend(fontsize=9, loc="upper right")
+            for bars in bars_list:
+                for bar in bars:
+                    h = bar.get_height()
+                    ax.annotate(f"{h:.1f}", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 2),
+                                textcoords="offset points", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+        axes[0].set_ylabel("Điểm số (%)", fontsize=11)
+        plt.suptitle("So sánh Baseline vs. Hướng 1 (Tác giả RAG) vs. Hướng 2 (Nhóm C2F-MIC) trên ID & OOD", fontsize=12.5, fontweight="bold", y=1.02)
+        plt.tight_layout()
+        plt.savefig(score_dir / "comparison_metrics_barchart.png", dpi=300, bbox_inches="tight")
+        plt.close()
+
+        # Biểu đồ 3: Mức tăng trưởng (+Delta) trên cả test_id và test_ood
+        gains_id = [round(im_id[k] - bm_id[k], 2) for k in keys]
+        gains_ood = [round(im_ood[k] - bm_ood[k], 2) for k in keys]
+        y_pos = np.arange(len(labels))
+        h_bar = 0.36
+        fig, ax = plt.subplots(figsize=(9.5, 5.2))
+        b_gid = ax.barh(y_pos + h_bar / 2, gains_id, height=h_bar, label="test_id (+Delta%)", color="#2E75B6")
+        b_good = ax.barh(y_pos - h_bar / 2, gains_ood, height=h_bar, label="test_ood (+Delta%)", color="#D97706")
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(labels, fontsize=10.5)
+        ax.set_xlim(0, max(gains_id + gains_ood) + 7)
+        ax.set_xlabel("Mức tăng trưởng (+% điểm)", fontsize=11)
+        ax.set_title("Mức cải thiện của C2F-MIC so với Baseline trên test_id & test_ood", fontsize=12, fontweight="bold")
+        ax.legend(fontsize=10)
+        ax.grid(axis="x", linestyle="--", alpha=0.45)
+        for bars in (b_gid, b_good):
+            for bar in bars:
+                wv = bar.get_width()
+                ax.text(wv + 0.5, bar.get_y() + bar.get_height() / 2, f"+{wv:.2f}%", va="center", fontsize=9, fontweight="bold")
+        plt.tight_layout()
+        plt.savefig(score_dir / "metrics_improvement_gain.png", dpi=300)
+        plt.close()
+
+        # Biểu đồ 4: So sánh Tác giả (Bảng 2 & 15) vs. Nhóm (CPU) trên cả test_id và test_ood
+        models = [
+            "Tác giả:\nZero-shot CoT",
+            "Tác giả:\nSFT",
+            "Tác giả:\nMIC (GRPO)",
+            "Nhóm (CPU):\nBaseline",
+            "Nhóm (CPU):\nC2F-MIC",
+        ]
+        id_mf1 = [58.90, 90.21, 94.88, bm_id["Macro_F1"], im_id["Macro_F1"]]
+        ood_mf1 = [59.44, 86.15, 90.26, bm_ood["Macro_F1"], im_ood["Macro_F1"]]
+        id_tacc = [19.06, 86.77, 89.76, bm_id["TypeAcc"], im_id["TypeAcc"]]
+        ood_tacc = [19.63, 74.50, 78.65, bm_ood["TypeAcc"], im_ood["TypeAcc"]]
+
+        x_m = np.arange(len(models))
+        w_m = 0.36
+        fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2), sharey=True)
+        for ax, (ttl, v_id, v_ood) in zip(
+            axes,
+            [("Macro-F1 (%): test_id vs. test_ood", id_mf1, ood_mf1),
+             ("TypeAcc (%): test_id vs. test_ood", id_tacc, ood_tacc)],
+        ):
+            b1 = ax.bar(x_m - w_m / 2, v_id, w_m, label="test_id (ID)", color="#2B6CB0")
+            b2 = ax.bar(x_m + w_m / 2, v_ood, w_m, label="test_ood (OOD)", color="#DD6B20")
+            ax.set_ylim(0, 112)
+            ax.set_title(ttl, fontsize=11.5, fontweight="bold")
+            ax.set_xticks(x_m)
+            ax.set_xticklabels(models, fontsize=9)
+            ax.grid(axis="y", linestyle="--", alpha=0.45)
+            ax.legend(fontsize=9.5, loc="upper left")
+            for bars in (b1, b2):
+                for bar in bars:
+                    h = bar.get_height()
+                    ax.annotate(f"{h:.1f}", xy=(bar.get_x() + bar.get_width() / 2, h), xytext=(0, 2),
+                                textcoords="offset points", ha="center", va="bottom", fontsize=8, fontweight="bold")
+        axes[0].set_ylabel("Điểm số (%)", fontsize=11)
+        plt.suptitle("Đối chiếu Tác giả (GPU, Bảng 2 & 15) vs. Nhóm (CPU) trên test_id & test_ood", fontsize=12.5, fontweight="bold", y=1.02)
+        plt.tight_layout()
+        plt.savefig(score_dir / "comparison_author_vs_group.png", dpi=300, bbox_inches="tight")
+        plt.close()
+
 
 if __name__ == "__main__":
     main()
-

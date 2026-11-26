@@ -1,0 +1,54 @@
+{
+    "run_name": "author_rag_world_knowledge_cpu",
+    "method": "External World-Knowledge Retrieval (Author Section 8 Proposal) + Balanced LogisticRegression",
+    "kb_size_train_only": 2561,
+    "seed": 42,
+    "split": "test_id",
+    "total_claims": 703,
+    "total_samples": 1406,
+    "metrics_percent": {
+        "Macro_F1": 93.16,
+        "F1_Consistent": 92.9,
+        "F1_Inconsistent": 93.42,
+        "TypeAcc": 84.78,
+        "Accuracy": 93.17,
+        "Precision_Inconsistent": 90.09,
+        "Recall_Inconsistent": 97.01
+    },
+    "confusion_matrix": {
+        "CONSISTENT": {
+            "CONSISTENT": 628,
+            "INCONSISTENT": 75
+        },
+        "INCONSISTENT": {
+            "CONSISTENT": 21,
+            "INCONSISTENT": 682
+        }
+    },
+    "xml_format_valid_rate": 100.0,
+    "ood_results": {
+        "split": "test_ood",
+        "total_claims": 698,
+        "total_samples": 1396,
+        "metrics_percent": {
+            "Macro_F1": 91.4,
+            "F1_Consistent": 91.3,
+            "F1_Inconsistent": 91.5,
+            "TypeAcc": 73.35,
+            "Accuracy": 91.4,
+            "Precision_Inconsistent": 90.48,
+            "Recall_Inconsistent": 92.55
+        },
+        "confusion_matrix": {
+            "CONSISTENT": {
+                "CONSISTENT": 630,
+                "INCONSISTENT": 68
+            },
+            "INCONSISTENT": {
+                "CONSISTENT": 52,
+                "INCONSISTENT": 646
+            }
+        },
+        "xml_format_valid_rate": 100.0
+    }
+}
