@@ -7,6 +7,7 @@ bằng TF-IDF Unigram + LogisticRegression trên train.json (5.122 mẫu),
 
 import json
 import re
+import time
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -21,6 +22,15 @@ TAXONOMY_TYPES = [
     "clothing", "flag", "gesture", "signage", "architecture",
     "infrastructure", "technology", "branding", "environment",
 ]
+
+EVAL_WORDS_RE = re.compile(
+    r"\b(in)?consistent(ly|cy)?\b|\b(mis)?match(es|ed|ing)?\b|\bfit(s|ted|ting)?\b|"
+    r"\balign(s|ed|ing|ment)?\b|\bcontradict(s|ed|ing|ion)?\b|\bconflict(s|ed|ing)?\b|"
+    r"\bplausibl[ey]\b|\bimplausibl[ey]\b|\bclaim(s|ed|ing)?\b|\bdiscrepanc(y|ies)\b|"
+    r"\banachronis(m|tic)\b|\bunaltered\b|\bunedited\b|\bmanipulat(e|ed|ing|ion)\b|"
+    r"\bcorrect(ly)?\b|\bincorrect(ly)?\b",
+    re.I,
+)
 
 
 def resolve_split(split_name: str) -> Path:
@@ -38,13 +48,29 @@ def resolve_split(split_name: str) -> Path:
     return found
 
 
-def extract_clean_text(item: dict) -> str:
-    """Trích xuất claim và các dòng Observation sạch (loại bỏ Assessment/nhãn tránh rò rỉ)."""
+def sanitize_observation_line(text: str) -> str:
+    """Loại bỏ dấu ngoặc và từ khóa đánh giá/nhãn khỏi mô tả Observation/Region."""
+    cleaned = text.strip().strip("[]")
+    cleaned = EVAL_WORDS_RE.sub("", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def extract_clean_fields(item: dict) -> tuple[str, str, str, list[str]]:
+    """Tách riêng claim, Observation sạch và Region sạch từ cot_response."""
     cot = item.get("cot_response", "")
     obs = re.findall(r"Observation:\s*(.+)", cot)
-    obs_txt = " ".join(obs)
-    obs_txt = re.sub(r"\b(in)?consistent(ly|cy)?\b", "", obs_txt, flags=re.I)
-    return f"{item.get('claim', '')} {obs_txt}".strip()
+    reg = re.findall(r"Region:\s*(.+)", cot)
+    obs_clean = [sanitize_observation_line(o) for o in obs]
+    obs_clean = [o for o in obs_clean if o]
+    reg_clean = [sanitize_observation_line(r) for r in reg]
+    reg_clean = [r for r in reg_clean if r]
+    return item.get("claim", ""), " ".join(obs_clean), " ".join(reg_clean), obs_clean
+
+
+def extract_clean_text(item: dict) -> str:
+    """Trích xuất claim và các dòng Observation sạch (loại bỏ Assessment/nhãn/từ đánh giá)."""
+    claim, obs_txt, _, _ = extract_clean_fields(item)
+    return f"{claim} {obs_txt}".strip()
 
 
 def evaluate_split(ds: list[dict], preds: np.ndarray, split_name: str, pred_out: Path | None = None) -> dict:
@@ -125,6 +151,7 @@ def main():
     print("THỰC NGHIỆM BASELINE THẬT TRÊN CPU (SCIKIT-LEARN FLAT 10-WAY)")
     print("=" * 72)
 
+    t0 = time.perf_counter()
     train_data = json.loads(resolve_split("train").read_text(encoding="utf-8"))
     test_id_data = json.loads(resolve_split("test_id").read_text(encoding="utf-8"))
     test_ood_data = json.loads(resolve_split("test_ood").read_text(encoding="utf-8"))
@@ -137,10 +164,13 @@ def main():
 
     clf = LogisticRegression(max_iter=1000, random_state=42)
     clf.fit(X_train, y_train)
-    print(f"[Train] Đã huấn luyện xong Flat 10-way LogisticRegression trên {len(train_data)} mẫu.")
+    train_sec = time.perf_counter() - t0
+    print(f"[Train] Đã huấn luyện xong Flat 10-way LogisticRegression trên {len(train_data)} mẫu ({train_sec:.2f}s).")
 
+    t_inf = time.perf_counter()
     preds_id = clf.predict(vectorizer.transform([extract_clean_text(x) for x in test_id_data]))
     preds_ood = clf.predict(vectorizer.transform([extract_clean_text(x) for x in test_ood_data]))
+    infer_sec = time.perf_counter() - t_inf
 
     pred_dir = Path("results/predictions")
     score_dir = Path("results/scored")
@@ -151,8 +181,10 @@ def main():
 
     summary = {
         "run_name": "baseline_flat_tfidf_logreg_cpu",
-        "model": "TfidfVectorizer(unigram, 8k) + Flat 10-way LogisticRegression",
+        "model": "TfidfVectorizer(unigram, 8k) + Flat 10-way LogisticRegression (strict sanitization)",
         "seed": 42,
+        "train_time_sec": round(train_sec, 3),
+        "infer_time_sec": round(infer_sec, 3),
         **rep_id,
         "ood_results": rep_ood,
     }

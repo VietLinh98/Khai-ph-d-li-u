@@ -1,0 +1,74 @@
+{
+    "seeds": [
+        42,
+        0,
+        1,
+        2,
+        3
+    ],
+    "runs": [
+        {
+            "seed": 42,
+            "tau": 0.57,
+            "id_macro_f1": 95.31,
+            "id_type_acc": 87.06,
+            "ood_macro_f1": 94.13,
+            "ood_type_acc": 79.8,
+            "train_sec": 68.02
+        },
+        {
+            "seed": 0,
+            "tau": 0.59,
+            "id_macro_f1": 95.23,
+            "id_type_acc": 86.49,
+            "ood_macro_f1": 93.69,
+            "ood_type_acc": 78.51,
+            "train_sec": 67.78
+        },
+        {
+            "seed": 1,
+            "tau": 0.56,
+            "id_macro_f1": 95.23,
+            "id_type_acc": 86.77,
+            "ood_macro_f1": 94.2,
+            "ood_type_acc": 79.51,
+            "train_sec": 38.47
+        },
+        {
+            "seed": 2,
+            "tau": 0.57,
+            "id_macro_f1": 95.09,
+            "id_type_acc": 86.77,
+            "ood_macro_f1": 93.84,
+            "ood_type_acc": 79.23,
+            "train_sec": 39.19
+        },
+        {
+            "seed": 3,
+            "tau": 0.55,
+            "id_macro_f1": 95.31,
+            "id_type_acc": 87.2,
+            "ood_macro_f1": 94.13,
+            "ood_type_acc": 79.94,
+            "train_sec": 75.41
+        }
+    ],
+    "stats": {
+        "id_macro_f1": {
+            "mean": 95.23,
+            "std": 0.08
+        },
+        "id_type_acc": {
+            "mean": 86.86,
+            "std": 0.25
+        },
+        "ood_macro_f1": {
+            "mean": 94.0,
+            "std": 0.2
+        },
+        "ood_type_acc": {
+            "mean": 79.4,
+            "std": 0.51
+        }
+    }
+}

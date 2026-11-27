@@ -1,0 +1,132 @@
+{
+    "test_id": {
+        "clothing": {
+            "support": 68,
+            "router_precision": 84.0,
+            "router_recall": 92.65,
+            "router_f1": 88.11,
+            "e2e_type_acc": 89.71
+        },
+        "flag": {
+            "support": 100,
+            "router_precision": 93.33,
+            "router_recall": 98.0,
+            "router_f1": 95.61,
+            "e2e_type_acc": 95.0
+        },
+        "gesture": {
+            "support": 79,
+            "router_precision": 98.72,
+            "router_recall": 97.47,
+            "router_f1": 98.09,
+            "e2e_type_acc": 91.14
+        },
+        "signage": {
+            "support": 88,
+            "router_precision": 91.03,
+            "router_recall": 80.68,
+            "router_f1": 85.54,
+            "e2e_type_acc": 73.86
+        },
+        "architecture": {
+            "support": 80,
+            "router_precision": 95.24,
+            "router_recall": 100.0,
+            "router_f1": 97.56,
+            "e2e_type_acc": 96.25
+        },
+        "infrastructure": {
+            "support": 75,
+            "router_precision": 89.74,
+            "router_recall": 93.33,
+            "router_f1": 91.5,
+            "e2e_type_acc": 92.0
+        },
+        "technology": {
+            "support": 60,
+            "router_precision": 84.0,
+            "router_recall": 70.0,
+            "router_f1": 76.36,
+            "e2e_type_acc": 61.67
+        },
+        "branding": {
+            "support": 74,
+            "router_precision": 91.55,
+            "router_recall": 87.84,
+            "router_f1": 89.66,
+            "e2e_type_acc": 81.08
+        },
+        "environment": {
+            "support": 79,
+            "router_precision": 94.05,
+            "router_recall": 100.0,
+            "router_f1": 96.93,
+            "e2e_type_acc": 96.2
+        }
+    },
+    "test_ood": {
+        "clothing": {
+            "support": 73,
+            "router_precision": 95.24,
+            "router_recall": 82.19,
+            "router_f1": 88.24,
+            "e2e_type_acc": 78.08
+        },
+        "flag": {
+            "support": 97,
+            "router_precision": 90.82,
+            "router_recall": 91.75,
+            "router_f1": 91.28,
+            "e2e_type_acc": 85.57
+        },
+        "gesture": {
+            "support": 77,
+            "router_precision": 94.74,
+            "router_recall": 93.51,
+            "router_f1": 94.12,
+            "e2e_type_acc": 76.62
+        },
+        "signage": {
+            "support": 89,
+            "router_precision": 76.92,
+            "router_recall": 67.42,
+            "router_f1": 71.86,
+            "e2e_type_acc": 60.67
+        },
+        "architecture": {
+            "support": 77,
+            "router_precision": 89.16,
+            "router_recall": 96.1,
+            "router_f1": 92.5,
+            "e2e_type_acc": 94.81
+        },
+        "infrastructure": {
+            "support": 64,
+            "router_precision": 84.13,
+            "router_recall": 82.81,
+            "router_f1": 83.46,
+            "e2e_type_acc": 82.81
+        },
+        "technology": {
+            "support": 71,
+            "router_precision": 71.83,
+            "router_recall": 71.83,
+            "router_f1": 71.83,
+            "e2e_type_acc": 70.42
+        },
+        "branding": {
+            "support": 75,
+            "router_precision": 78.05,
+            "router_recall": 85.33,
+            "router_f1": 81.53,
+            "e2e_type_acc": 77.33
+        },
+        "environment": {
+            "support": 75,
+            "router_precision": 86.9,
+            "router_recall": 97.33,
+            "router_f1": 91.82,
+            "e2e_type_acc": 93.33
+        }
+    }
+}

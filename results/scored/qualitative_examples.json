@@ -1,0 +1,96 @@
+{
+    "test_id": {
+        "tp_exact": {
+            "id": "30a08897-668a-53fc-be19-afd2e90557c3__edited",
+            "claim": "Coaches of Storied Cheerleading Team Fired After Hazing Scandal. The Kentucky Wildcats mascot and cheerleading team at a game against the Florida Gators at Rupp",
+            "clean_obs_snippet": "A Kentucky Wildcats mascot in a brown wildcat suit stands upright on the floor, wearing a white jersey with the word “KENTUCKY” and the number “1.” A very large blue-and-white banner with a bold “UK” logo dominates the b",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "gesture",
+            "pred_type": "gesture"
+        },
+        "fn_missed": {
+            "id": "1dbe45c0-1cb4-54e9-9c77-e6b6c17745fe__edited",
+            "claim": "Virus Exposes Weak Links in Peru’s Success Story. Relatives carrying the coffin of a suspected Covid-19 victim at a cemetery on the southern outskirts of Lima l",
+            "clean_obs_snippet": "I see three men bent low to the ground in front of a coffin, with their hands and knees near the dirt. One man wears a blue top and shorts, another a black shirt with green shorts, and a third a red-and-blue striped jers",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "CONSISTENT",
+            "gold_type": "gesture",
+            "pred_type": "None"
+        },
+        "type_conf_sign_brand": {
+            "id": "58a8fb0f-e335-5181-a533-d5c7125e3cc2__edited",
+            "claim": "New enrollees in Obamacare exceed half a million.. An insurance agency advertising plans under the Affordable Care Act early this year in Miami.",
+            "clean_obs_snippet": "A large white sign with bold red letters reads “OBAMACARE,” and the window behind it shows insurance-related text such as “INSURANCE,” “LIFE,” “AUTO,” “HOME,” and “COMMERCIAL WORKERS COMPENSATION.” A man in a light strip",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "gesture",
+            "pred_type": "branding"
+        },
+        "fp_false_alarm": {
+            "id": "ef52fda6-2cb3-5740-8da7-ca3720917266__original",
+            "claim": "Malaysia’s New Leader Agrees to a Pardon for an Old Foe, Anwar Ibrahim. Prime Minister Mahathir Mohamad of Malaysia, center, at the National Mosque in Kuala Lum",
+            "clean_obs_snippet": "I see an older man standing in the middle of a crowd, wearing a black songkok-style cap and a dark buttoned jacket, with people closely surrounding him. There is a large gathering of people watching from an elevated balc",
+            "gold_verdict": "CONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "None",
+            "pred_type": "architecture"
+        },
+        "type_conf_tech_infra": {
+            "id": "18033727-4fab-5baf-91c2-7370ba6540d6__edited",
+            "claim": "How Trump Is Being Protected in New York (and What It May Cost). The police outside Trump Tower in Manhattan on Monday. President Trump is staying in the tower ",
+            "clean_obs_snippet": "The officer wears a dark navy jacket with a bright yellow reflective yoke, large white “POLICE” text on the back, and a navy cap with a badge-like emblem. A white police vehicle is visible with blue “NYPD” lettering on t",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "clothing",
+            "pred_type": "technology"
+        }
+    },
+    "test_ood": {
+        "tp_exact": {
+            "id": "a66d94b3-1a66-59a3-b113-4c2612cbeeb2__edited",
+            "claim": "At de Blasio Inaugural, Speeches by Two Who Might Replace Him. Scott M. Stringer was sworn in on Monday for a second term as the New York City comptroller durin",
+            "clean_obs_snippet": "An older man in a dark overcoat and glasses stands beside a woman in a black coat and knit hat; both have their heads bowed and their palms pressed together in front of their chests. There is a blue-carpeted staircase le",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "gesture",
+            "pred_type": "gesture"
+        },
+        "type_conf_sign_brand": {
+            "id": "f1d994ea-fad3-56a5-abbf-9a712a3f4282__edited",
+            "claim": "Egypt’s Presidential Race Loses Popular Candidate. Ahmed Shafik, center, at a business conference in Cairo in 2012.",
+            "clean_obs_snippet": "The red wall carries large text reading “CANADA EGYPT BUSINESS COUNCIL” with Arabic text beneath it, plus “C.E.B.C” above. A middle-aged/older man in a dark suit and tie sits in the center, facing forward with a formal p",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "technology",
+            "pred_type": "branding"
+        },
+        "type_conf_tech_infra": {
+            "id": "7d7c9117-c753-5615-9218-b05aa210cb4c__edited",
+            "claim": "To New Yorkers’ Delight, Coogan’s Says It Isn’t Closing After All. Lin-Manuel Miranda, creator of “Hamilton,” embracing Representative Adriano Espaillat on Frid",
+            "clean_obs_snippet": "The ceiling has large green industrial pendant lamps with white interiors, and above them runs a prominent metallic duct with a heavy, riveted, industrial look. Several adult men are standing closely together in a social",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "technology",
+            "pred_type": "signage"
+        },
+        "fp_false_alarm": {
+            "id": "5acbeb71-9487-553c-9bda-1fc586a14bcd__original",
+            "claim": "U.S. Troops in Niger to Receive Combat Pay, Pentagon Says. Gen. Thomas D. Waldhauser, commander of American forces in Africa, testified on Tuesday in front of t",
+            "clean_obs_snippet": "I see an older U.S. military officer in a formal green dress uniform with many ribbons, badges, and rank insignia, standing upright in what looks like a hearing room there is a large U.S. Department of Defense-style eagl",
+            "gold_verdict": "CONSISTENT",
+            "pred_verdict": "INCONSISTENT",
+            "gold_type": "None",
+            "pred_type": "clothing"
+        },
+        "fn_missed": {
+            "id": "746e1337-8b11-527e-b02e-06f6ec9bd85f__edited",
+            "claim": "How Viktor Orban Bends Hungarian Society to His Will. Prime Minister Viktor Orban addressing a crowd at a national celebration in Budapest this month.",
+            "clean_obs_snippet": "A man in a dark suit stands at a clear podium with microphones, facing forward as if delivering a speech. The setting looks like a formal public event or ceremony. The podium bears Hungarian text, including “A hazz minde",
+            "gold_verdict": "INCONSISTENT",
+            "pred_verdict": "CONSISTENT",
+            "gold_type": "flag",
+            "pred_type": "None"
+        }
+    }
+}

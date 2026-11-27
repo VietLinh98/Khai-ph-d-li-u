@@ -1,18 +1,20 @@
 {
     "run_name": "baseline_flat_tfidf_logreg_cpu",
-    "model": "TfidfVectorizer(unigram, 8k) + Flat 10-way LogisticRegression",
+    "model": "TfidfVectorizer(unigram, 8k) + Flat 10-way LogisticRegression (strict sanitization)",
     "seed": 42,
+    "train_time_sec": 4.365,
+    "infer_time_sec": 1.482,
     "split": "test_id",
     "total_claims": 703,
     "total_samples": 1406,
     "metrics_percent": {
-        "Macro_F1": 79.14,
-        "F1_Consistent": 83.23,
-        "F1_Inconsistent": 75.04,
-        "TypeAcc": 56.61,
-        "Accuracy": 79.94,
+        "Macro_F1": 79.06,
+        "F1_Consistent": 83.18,
+        "F1_Inconsistent": 74.93,
+        "TypeAcc": 56.9,
+        "Accuracy": 79.87,
         "Precision_Inconsistent": 99.3,
-        "Recall_Inconsistent": 60.31
+        "Recall_Inconsistent": 60.17
     },
     "confusion_matrix": {
         "CONSISTENT": {
@@ -20,8 +22,8 @@
             "INCONSISTENT": 3
         },
         "INCONSISTENT": {
-            "CONSISTENT": 279,
-            "INCONSISTENT": 424
+            "CONSISTENT": 280,
+            "INCONSISTENT": 423
         }
     },
     "xml_format_valid_rate": 100.0,
@@ -30,22 +32,22 @@
         "total_claims": 698,
         "total_samples": 1396,
         "metrics_percent": {
-            "Macro_F1": 70.32,
-            "F1_Consistent": 78.35,
-            "F1_Inconsistent": 62.28,
-            "TypeAcc": 41.12,
-            "Accuracy": 72.49,
-            "Precision_Inconsistent": 99.06,
-            "Recall_Inconsistent": 45.42
+            "Macro_F1": 70.07,
+            "F1_Consistent": 78.2,
+            "F1_Inconsistent": 61.95,
+            "TypeAcc": 40.97,
+            "Accuracy": 72.28,
+            "Precision_Inconsistent": 98.75,
+            "Recall_Inconsistent": 45.13
         },
         "confusion_matrix": {
             "CONSISTENT": {
-                "CONSISTENT": 695,
-                "INCONSISTENT": 3
+                "CONSISTENT": 694,
+                "INCONSISTENT": 4
             },
             "INCONSISTENT": {
-                "CONSISTENT": 381,
-                "INCONSISTENT": 317
+                "CONSISTENT": 383,
+                "INCONSISTENT": 315
             }
         },
         "xml_format_valid_rate": 100.0

@@ -1,28 +1,163 @@
 {
-    "run_name": "author_rag_world_knowledge_cpu",
-    "method": "External World-Knowledge Retrieval (Author Section 8 Proposal) + Balanced LogisticRegression",
+    "run_name": "internal_retrieval_mic_bench_cpu",
+    "method": "Internal Retrieval-based Classification (Train-only KB, Top-1 TF-IDF Cosine + Balanced LogisticRegression)",
     "kb_size_train_only": 2561,
     "seed": 42,
+    "total_runtime_sec": 101.339,
+    "cosine_stats": {
+        "test_id_claim_kb_mean": 0.2051,
+        "test_id_obs_kb_mean": 0.0524,
+        "test_ood_claim_kb_mean": 0.2004,
+        "test_ood_obs_kb_mean": 0.056
+    },
+    "top_k_ablation": {
+        "top_1": {
+            "top_k": 1,
+            "runtime_sec": 22.036,
+            "test_id": {
+                "Macro_F1": 92.66,
+                "F1_Consistent": 92.39,
+                "F1_Inconsistent": 92.94,
+                "TypeAcc": 84.5,
+                "Accuracy": 92.67,
+                "Precision_Inconsistent": 89.68,
+                "Recall_Inconsistent": 96.44
+            },
+            "test_id_cm": {
+                "CONSISTENT": {
+                    "CONSISTENT": 625,
+                    "INCONSISTENT": 78
+                },
+                "INCONSISTENT": {
+                    "CONSISTENT": 25,
+                    "INCONSISTENT": 678
+                }
+            },
+            "test_ood": {
+                "Macro_F1": 90.9,
+                "F1_Consistent": 90.76,
+                "F1_Inconsistent": 91.04,
+                "TypeAcc": 72.78,
+                "Accuracy": 90.9,
+                "Precision_Inconsistent": 89.71,
+                "Recall_Inconsistent": 92.41
+            },
+            "test_ood_cm": {
+                "CONSISTENT": {
+                    "CONSISTENT": 624,
+                    "INCONSISTENT": 74
+                },
+                "INCONSISTENT": {
+                    "CONSISTENT": 53,
+                    "INCONSISTENT": 645
+                }
+            }
+        },
+        "top_3": {
+            "top_k": 3,
+            "runtime_sec": 36.728,
+            "test_id": {
+                "Macro_F1": 90.22,
+                "F1_Consistent": 89.64,
+                "F1_Inconsistent": 90.8,
+                "TypeAcc": 78.24,
+                "Accuracy": 90.26,
+                "Precision_Inconsistent": 86.01,
+                "Recall_Inconsistent": 96.16
+            },
+            "test_id_cm": {
+                "CONSISTENT": {
+                    "CONSISTENT": 593,
+                    "INCONSISTENT": 110
+                },
+                "INCONSISTENT": {
+                    "CONSISTENT": 27,
+                    "INCONSISTENT": 676
+                }
+            },
+            "test_ood": {
+                "Macro_F1": 88.87,
+                "F1_Consistent": 88.34,
+                "F1_Inconsistent": 89.41,
+                "TypeAcc": 66.91,
+                "Accuracy": 88.9,
+                "Precision_Inconsistent": 85.49,
+                "Recall_Inconsistent": 93.7
+            },
+            "test_ood_cm": {
+                "CONSISTENT": {
+                    "CONSISTENT": 587,
+                    "INCONSISTENT": 111
+                },
+                "INCONSISTENT": {
+                    "CONSISTENT": 44,
+                    "INCONSISTENT": 654
+                }
+            }
+        },
+        "top_5": {
+            "top_k": 5,
+            "runtime_sec": 42.079,
+            "test_id": {
+                "Macro_F1": 89.06,
+                "F1_Consistent": 88.26,
+                "F1_Inconsistent": 89.86,
+                "TypeAcc": 73.68,
+                "Accuracy": 89.12,
+                "Precision_Inconsistent": 84.12,
+                "Recall_Inconsistent": 96.44
+            },
+            "test_id_cm": {
+                "CONSISTENT": {
+                    "CONSISTENT": 575,
+                    "INCONSISTENT": 128
+                },
+                "INCONSISTENT": {
+                    "CONSISTENT": 25,
+                    "INCONSISTENT": 678
+                }
+            },
+            "test_ood": {
+                "Macro_F1": 86.76,
+                "F1_Consistent": 85.89,
+                "F1_Inconsistent": 87.63,
+                "TypeAcc": 61.17,
+                "Accuracy": 86.82,
+                "Precision_Inconsistent": 82.53,
+                "Recall_Inconsistent": 93.41
+            },
+            "test_ood_cm": {
+                "CONSISTENT": {
+                    "CONSISTENT": 560,
+                    "INCONSISTENT": 138
+                },
+                "INCONSISTENT": {
+                    "CONSISTENT": 46,
+                    "INCONSISTENT": 652
+                }
+            }
+        }
+    },
     "split": "test_id",
     "total_claims": 703,
     "total_samples": 1406,
     "metrics_percent": {
-        "Macro_F1": 93.16,
-        "F1_Consistent": 92.9,
-        "F1_Inconsistent": 93.42,
-        "TypeAcc": 84.78,
-        "Accuracy": 93.17,
-        "Precision_Inconsistent": 90.09,
-        "Recall_Inconsistent": 97.01
+        "Macro_F1": 92.66,
+        "F1_Consistent": 92.39,
+        "F1_Inconsistent": 92.94,
+        "TypeAcc": 84.5,
+        "Accuracy": 92.67,
+        "Precision_Inconsistent": 89.68,
+        "Recall_Inconsistent": 96.44
     },
     "confusion_matrix": {
         "CONSISTENT": {
-            "CONSISTENT": 628,
-            "INCONSISTENT": 75
+            "CONSISTENT": 625,
+            "INCONSISTENT": 78
         },
         "INCONSISTENT": {
-            "CONSISTENT": 21,
-            "INCONSISTENT": 682
+            "CONSISTENT": 25,
+            "INCONSISTENT": 678
         }
     },
     "xml_format_valid_rate": 100.0,
@@ -31,22 +166,22 @@
         "total_claims": 698,
         "total_samples": 1396,
         "metrics_percent": {
-            "Macro_F1": 91.4,
-            "F1_Consistent": 91.3,
-            "F1_Inconsistent": 91.5,
-            "TypeAcc": 73.35,
-            "Accuracy": 91.4,
-            "Precision_Inconsistent": 90.48,
-            "Recall_Inconsistent": 92.55
+            "Macro_F1": 90.9,
+            "F1_Consistent": 90.76,
+            "F1_Inconsistent": 91.04,
+            "TypeAcc": 72.78,
+            "Accuracy": 90.9,
+            "Precision_Inconsistent": 89.71,
+            "Recall_Inconsistent": 92.41
         },
         "confusion_matrix": {
             "CONSISTENT": {
-                "CONSISTENT": 630,
-                "INCONSISTENT": 68
+                "CONSISTENT": 624,
+                "INCONSISTENT": 74
             },
             "INCONSISTENT": {
-                "CONSISTENT": 52,
-                "INCONSISTENT": 646
+                "CONSISTENT": 53,
+                "INCONSISTENT": 645
             }
         },
         "xml_format_valid_rate": 100.0

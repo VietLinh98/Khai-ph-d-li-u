@@ -1,0 +1,74 @@
+[
+    {
+        "variant": "Model A: Binary TF-IDF (tau=0.50)",
+        "has_fine_router": false,
+        "test_id": {
+            "Macro_F1": 95.59,
+            "Recall_Inc": 96.02,
+            "FP": 34,
+            "FN": 28,
+            "TypeAcc": null
+        },
+        "test_ood": {
+            "Macro_F1": 94.56,
+            "Recall_Inc": 94.13,
+            "FP": 35,
+            "FN": 41,
+            "TypeAcc": null
+        }
+    },
+    {
+        "variant": "Model B: + 5 Cosine Alignment (tau=0.50)",
+        "has_fine_router": false,
+        "test_id": {
+            "Macro_F1": 95.52,
+            "Recall_Inc": 96.02,
+            "FP": 35,
+            "FN": 28,
+            "TypeAcc": null
+        },
+        "test_ood": {
+            "Macro_F1": 94.41,
+            "Recall_Inc": 94.13,
+            "FP": 37,
+            "FN": 41,
+            "TypeAcc": null
+        }
+    },
+    {
+        "variant": "Model C: + Val Calibration (tau=0.57)",
+        "has_fine_router": false,
+        "test_id": {
+            "Macro_F1": 95.31,
+            "Recall_Inc": 94.74,
+            "FP": 29,
+            "FN": 37,
+            "TypeAcc": null
+        },
+        "test_ood": {
+            "Macro_F1": 94.13,
+            "Recall_Inc": 92.84,
+            "FP": 32,
+            "FN": 50,
+            "TypeAcc": null
+        }
+    },
+    {
+        "variant": "Model D: Full C2F-MIC (+ 9-way Router)",
+        "has_fine_router": true,
+        "test_id": {
+            "Macro_F1": 95.31,
+            "Recall_Inc": 94.74,
+            "FP": 29,
+            "FN": 37,
+            "TypeAcc": 87.06
+        },
+        "test_ood": {
+            "Macro_F1": 94.13,
+            "Recall_Inc": 92.84,
+            "FP": 32,
+            "FN": 50,
+            "TypeAcc": 79.8
+        }
+    }
+]

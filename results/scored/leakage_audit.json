@@ -1,0 +1,34 @@
+{
+    "pair_id_overlaps": {
+        "train_vs_val": 0,
+        "train_vs_test_id": 0,
+        "train_vs_test_ood": 0,
+        "val_vs_test_id": 0,
+        "val_vs_test_ood": 0,
+        "test_id_vs_test_ood": 0
+    },
+    "unique_entities": {
+        "train": 1008,
+        "test_id": 230,
+        "test_ood": 426,
+        "ood_overlap_with_train": 0,
+        "id_not_in_train": 0
+    },
+    "ood_100_record_audit": {
+        "inspected_count": 100,
+        "eval_keyword_hits_before_sanitization": 60,
+        "eval_keyword_hits_after_sanitization": 0
+    },
+    "residual_structural_stats_ood": {
+        "avg_steps_original": 4.95,
+        "avg_steps_edited": 4.43,
+        "avg_clean_obs_chars_original": 822.5,
+        "avg_clean_obs_chars_edited": 633.7
+    },
+    "preprocessing_example": {
+        "id": "nyt://article/a66d94b3-1a66-59a3-b113-4c2612cbeeb2",
+        "claim": "At de Blasio Inaugural, Speeches by Two Who Might Replace Him. Scott M. Stringer was sworn in on Monday for a second term as the New York City comptroller during a ceremony at City Hall plaza.",
+        "raw_observation_step1": "[An older man in a dark overcoat and glasses stands beside a woman in a black coat and knit hat; both have their heads bowed and their palms pressed together in front of their chests.]",
+        "clean_observation_step1": "An older man in a dark overcoat and glasses stands beside a woman in a black coat and knit hat; both have their heads bowed and their palms pressed together in front of their chests."
+    }
+}

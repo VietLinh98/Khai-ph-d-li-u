@@ -4,19 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slide Báo Cáo: Thực Nghiệm & Cải Tiến Khung MIC</title>
+    <title>Báo Cáo Thực Nghiệm: Phân Loại Văn Bản C2F-MIC trên MIC-Bench</title>
     <style>
         :root {
             --primary: #1A365D;
             --secondary: #2B6CB0;
-            --accent: #D69E2E;
+            --accent: #D97706;
             --success: #276749;
             --danger: #9B2C2C;
             --bg-slide: #FFFFFF;
             --bg-page: #0F172A;
-            --text-main: #2D3748;
-            --text-muted: #718096;
-            --border: #E2E8F0;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --border: #CBD5E1;
         }
 
         * {
@@ -37,25 +37,23 @@
             overflow: hidden;
         }
 
-        /* Container khung Slide 16:9 */
         .presentation-container {
-            width: 92vw;
+            width: 94vw;
             max-width: 1280px;
-            height: 51.75vw;
+            height: 52.875vw;
             max-height: 720px;
             background: var(--bg-slide);
-            border-radius: 12px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
             position: relative;
             overflow: hidden;
             display: flex;
             flex-direction: column;
         }
 
-        /* Slide header */
         .slide-header {
-            height: 48px;
-            padding: 10px 24px;
+            height: 44px;
+            padding: 8px 28px;
             border-bottom: 1.5px solid var(--border);
             display: flex;
             justify-content: space-between;
@@ -64,10 +62,10 @@
         }
 
         .slide-header .brand {
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--secondary);
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             text-transform: uppercase;
         }
 
@@ -77,10 +75,9 @@
             font-style: italic;
         }
 
-        /* Slide content body */
         .slide-body {
             flex: 1;
-            padding: 24px 36px 18px 36px;
+            padding: 18px 32px 14px 32px;
             display: none;
             flex-direction: column;
             position: relative;
@@ -89,64 +86,53 @@
 
         .slide-body.active {
             display: flex;
-            animation: fadeIn 0.25s ease-in-out;
+            animation: fadeIn 0.2s ease-in-out;
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(4px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Tiêu đề slide */
         .slide-title {
-            font-size: 24px;
+            font-size: 21px;
             font-weight: 800;
             color: var(--primary);
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
+            margin-bottom: 12px;
             border-left: 5px solid var(--secondary);
             padding-left: 12px;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
         .slide-subtitle {
-            font-size: 13px;
+            display: block;
+            font-size: 12px;
             color: var(--text-muted);
-            font-weight: 400;
-            margin-left: 8px;
+            font-weight: 500;
+            margin-top: 2px;
         }
 
-        /* Slide footer */
         .slide-footer {
-            height: 44px;
-            padding: 8px 24px;
+            height: 38px;
+            padding: 6px 28px;
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: #F8FAFC;
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--text-muted);
         }
 
-        /* Điều khiển chuyển slide */
         .controls {
             position: fixed;
-            bottom: 16px;
+            bottom: 12px;
             display: flex;
-            gap: 12px;
-            background: rgba(15, 23, 42, 0.85);
-            padding: 8px 16px;
-            border-radius: 30px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            padding: 7px 14px;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
             backdrop-filter: blur(8px);
             z-index: 100;
         }
@@ -155,103 +141,76 @@
             background: #334155;
             color: white;
             border: none;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 13px;
+            padding: 5px 13px;
+            border-radius: 18px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
         }
 
-        .controls button:hover {
-            background: var(--secondary);
-        }
+        .controls button:hover { background: var(--secondary); }
 
         .controls .slide-counter {
             color: #E2E8F0;
             display: flex;
             align-items: center;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
-            padding: 0 8px;
+            padding: 0 6px;
         }
 
-        /* Speaker notes toggle box */
         .notes-panel {
             position: fixed;
             top: 16px;
             right: 16px;
-            width: 320px;
-            background: rgba(255, 255, 255, 0.96);
+            width: 340px;
+            background: rgba(255, 255, 255, 0.97);
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 14px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
             display: none;
             z-index: 100;
-            font-size: 13px;
+            font-size: 12.5px;
             line-height: 1.5;
-            max-height: 80vh;
+            max-height: 78vh;
             overflow-y: auto;
         }
 
-        .notes-panel.active {
-            display: block;
-        }
+        .notes-panel.active { display: block; }
 
         .notes-title {
             font-weight: 700;
             color: var(--primary);
             margin-bottom: 6px;
-            font-size: 13px;
             display: flex;
             justify-content: space-between;
         }
 
-        /* Các khối giao diện nội dung (Cards, Tables, Grids) */
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            flex: 1;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 14px;
-            flex: 1;
-        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; align-items: stretch; }
+        .grid-2-wide-right { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 16px; flex: 1; align-items: stretch; }
+        .grid-2-wide-left { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; flex: 1; align-items: stretch; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 13px; flex: 1; }
 
         .card {
             background: #F8FAFC;
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 14px 16px;
+            padding: 12px 14px;
             display: flex;
             flex-direction: column;
         }
 
-        .card.highlight {
-            border-color: #90CDF4;
-            background: #EBF8FF;
-        }
-
-        .card.success {
-            border-color: #9AE6B4;
-            background: #F0FFF4;
-        }
-
-        .card.danger {
-            border-color: #FEB2B2;
-            background: #FFF5F5;
-        }
+        .card.highlight { border-color: #90CDF4; background: #EBF8FF; }
+        .card.success { border-color: #9AE6B4; background: #F0FFF4; }
+        .card.danger { border-color: #FEB2B2; background: #FFF5F5; }
+        .card.warning { border-color: #FBD38D; background: #FFFAF0; }
 
         .card-title {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 700;
             color: var(--primary);
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -260,42 +219,39 @@
         ul.styled-list {
             list-style: none;
             padding-left: 0;
-            font-size: 13px;
+            font-size: 12.2px;
             color: #334155;
-            line-height: 1.6;
+            line-height: 1.5;
         }
 
         ul.styled-list li {
             position: relative;
-            padding-left: 18px;
-            margin-bottom: 6px;
+            padding-left: 15px;
+            margin-bottom: 5px;
         }
 
         ul.styled-list li::before {
             content: "•";
             position: absolute;
-            left: 4px;
+            left: 2px;
             color: var(--secondary);
             font-weight: bold;
-            font-size: 15px;
         }
 
-        /* Bảng dữ liệu đẹp */
         table.custom-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12px;
+            font-size: 11.5px;
             background: white;
             border-radius: 6px;
             overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
         }
 
-        table.custom-table th,
-        table.custom-table td {
-            padding: 7px 10px;
+        table.custom-table th, table.custom-table td {
+            padding: 5.5px 8px;
             text-align: left;
-            border-bottom: 1px solid #EDF2F7;
+            border-bottom: 1px solid #E2E8F0;
         }
 
         table.custom-table th {
@@ -304,154 +260,127 @@
             font-weight: 600;
         }
 
-        table.custom-table tr:nth-child(even) {
-            background: #F8FAFC;
-        }
+        table.custom-table tr:nth-child(even) { background: #F8FAFC; }
 
-        .gain-pos {
-            color: var(--success);
-            font-weight: 700;
-        }
+        .gain-pos { color: var(--success); font-weight: 700; }
+        .gain-neg { color: var(--danger); font-weight: 700; }
 
-        .gain-neg {
-            color: var(--danger);
-            font-weight: 700;
-        }
-
-        /* Khung ảnh */
         .chart-img {
-            max-width: 100%;
-            max-height: 240px;
+            width: 100%;
+            max-height: 360px;
             object-fit: contain;
             border-radius: 6px;
             border: 1px solid var(--border);
-            margin: auto;
+            background: white;
             display: block;
         }
 
-        /* Tag huy hiệu */
+        .callout {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11.8px;
+            line-height: 1.45;
+            background: #FEF3C7;
+            border-left: 4px solid var(--accent);
+            color: #78350F;
+        }
+
         .badge {
             display: inline-block;
             padding: 2px 8px;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             border-radius: 12px;
             text-transform: uppercase;
         }
+        .badge-blue { background: #BEE3F8; color: #2B6CB0; }
+        .badge-green { background: #C6F6D5; color: #22543D; }
+        .badge-amber { background: #FEFCBF; color: #975A16; }
 
-        .badge-blue {
-            background: #BEE3F8;
-            color: #2B6CB0;
+        code {
+            background: #E2E8F0;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-family: Consolas, monospace;
         }
 
-        .badge-green {
-            background: #C6F6D5;
-            color: #22543D;
-        }
-
-        .badge-red {
-            background: #FED7D7;
-            color: #742A2A;
-        }
-
-        /* In ấn */
         @media print {
-            body {
-                background: white;
-                overflow: visible;
-            }
-
-            .controls,
-            .notes-panel {
-                display: none !important;
-            }
-
+            body { background: white; overflow: visible; }
+            .controls, .notes-panel { display: none !important; }
             .presentation-container {
-                width: 100% !important;
-                height: 100% !important;
-                max-width: none !important;
-                max-height: none !important;
-                box-shadow: none !important;
-                border-radius: 0 !important;
+                width: 100% !important; height: 100% !important;
+                max-width: none !important; max-height: none !important;
+                box-shadow: none !important; border-radius: 0 !important;
             }
-
-            .slide-body {
-                display: flex !important;
-                page-break-after: always;
-                height: 100vh;
-            }
+            .slide-body { display: flex !important; page-break-after: always; height: 100vh; }
         }
     </style>
 </head>
 
 <body>
-
     <div class="presentation-container">
         <div class="slide-header">
             <span class="brand">Bài Tập Lớn: Khai Phá Dữ Liệu Đa Phương Thức</span>
-            <span class="paper-ref">Nghiên cứu MIC (arXiv: 2609.33441) &bull; C2F-MIC Proposed</span>
+            <span class="paper-ref">MIC-Bench (arXiv: 2609.33441) &bull; Phân loại văn bản C2F-MIC trên CPU</span>
         </div>
 
         <!-- ==================== SLIDE 1 ==================== -->
         <div class="slide-body active" id="slide-1"
-            data-notes="Kính thưa thầy/cô và các bạn, trong phần thực nghiệm của bài tập lớn, nhóm tập trung vào hai nhiệm vụ trọng tâm: Thứ nhất là tái lập chuẩn xác quy trình đánh giá mô hình cơ sở của tác giả bài báo MIC trên môi trường CPU cục bộ. Thứ hai là phát hiện những mắt xích hạn chế trong mô hình gốc để từ đó xây dựng và kiểm chứng phương pháp cải tiến C2F-MIC nhằm nâng cao độ chính xác tổng thể.">
-            <div
-                style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
-                <span class="badge badge-blue" style="margin-bottom: 12px; padding: 4px 12px; font-size: 12px;">BÁO CÁO
-                    KẾT QUẢ THỰC NGHIỆM &bull; 12 SLIDES</span>
-                <h1
-                    style="font-size: 30px; color: var(--primary); font-weight: 800; margin-bottom: 12px; max-width: 900px; line-height: 1.3;">
-                    TÁI LẬP MÔ HÌNH CƠ SỞ MIC VÀ ĐÁNH GIÁ PHƯƠNG PHÁP CẢI TIẾN C2F-MIC
+            data-notes="Kính thưa thầy/cô và các bạn, nhóm xin trình bày báo cáo thực nghiệm được chỉnh sửa theo đúng phạm vi tài nguyên hiện có: tái lập một phần quy trình đánh giá trên MIC-Bench và đề xuất phương pháp phân loại văn bản Coarse-to-Fine C2F-MIC trên CPU. Nhóm khẳng định rõ đây là mô hình xử lý văn bản thay thế (Claim + Observation), không huấn luyện lại mô hình đa phương thức Qwen3-VL-4B trên ảnh thô.">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 12px;">
+                <span class="badge badge-blue" style="margin-bottom: 12px; padding: 4px 14px; font-size: 11.5px;">BÁO CÁO THỰC NGHIỆM &bull; 13 SLIDES &bull; TEXT-ONLY CPU STUDY</span>
+                <h1 style="font-size: 27px; color: var(--primary); font-weight: 800; margin-bottom: 10px; max-width: 980px; line-height: 1.3;">
+                    TÁI LẬP MỘT PHẦN QUY TRÌNH ĐÁNH GIÁ MIC-BENCH VÀ ĐỀ XUẤT PHƯƠNG PHÁP PHÂN LOẠI VĂN BẢN C2F-MIC
                 </h1>
-                <h2 style="font-size: 16px; color: var(--secondary); font-weight: 600; margin-bottom: 24px;">
-                    Kiểm chứng Mâu thuẫn Đa phương thức trong Tin giả Sinh bởi Trí tuệ Nhân tạo (MIC)
+                <h2 style="font-size: 15px; color: var(--secondary); font-weight: 600; margin-bottom: 18px;">
+                    Nghiên cứu cải tiến phân loại mâu thuẫn trên đặc trưng văn bản trong điều kiện giới hạn tài nguyên
                 </h2>
-                <div
-                    style="background: #F8FAFC; border: 1px solid var(--border); padding: 14px 28px; border-radius: 8px; text-align: left; font-size: 13px; line-height: 1.8;">
-                    <div><strong>• Bài báo tham chiếu:</strong> <i>MIC: Explaining Image–Claim Inconsistencies...</i>
-                        (UKP Lab - TU Darmstadt, arXiv: 2609.33441)</div>
-                    <div><strong>• Mục tiêu thực nghiệm:</strong> Thực nghiệm Baseline (Flat 10-way) &amp; Cải tiến
-                        C2F-MIC bằng <code>scikit-learn</code> trên toàn bộ MIC-Bench (CPU)</div>
-                    <div><strong>• Người thực hiện:</strong> Nhóm sinh viên thực hiện BTL Khai phá Dữ liệu</div>
+                <div style="background: #F8FAFC; border: 1px solid var(--border); padding: 14px 24px; border-radius: 8px; text-align: left; font-size: 12.5px; line-height: 1.75; max-width: 920px;">
+                    <div><strong>• Bài báo tham chiếu:</strong> <i>MIC: Explaining Image–Claim Inconsistencies in AI-Generated Multimodal Misinformation</i> (UKP Lab - TU Darmstadt, arXiv: 2609.33441)</div>
+                    <div><strong>• Phạm vi thực nghiệm:</strong> Đánh giá trên toàn bộ 4 tập chuẩn MIC-Bench (8.812 mẫu) bằng <code>scikit-learn</code> trên CPU (Baseline phẳng, Retrieval nội bộ train-only, và C2F-MIC kèm Ablation Study).</div>
+                </div>
+                <div class="callout" style="max-width: 920px; text-align: left; margin-top: 12px;">
+                    <strong>Tuyên bố phạm vi khoa học:</strong> Do hạn chế tài nguyên tính toán (không có 8&times;GPU MI210 64GB) và thiếu tập ảnh cục bộ, nhóm <strong>không tái lập</strong> quá trình huấn luyện MLLM (<code>Qwen3-VL-4B</code> với SFT &amp; GRPO) của tác giả. Nhóm xây dựng hướng thực nghiệm thay thế trên biểu diễn văn bản (<code>Claim + Observation</code>) nhằm đánh giá năng lực phân loại mâu thuẫn trên MIC-Bench.
                 </div>
             </div>
         </div>
 
         <!-- ==================== SLIDE 2 ==================== -->
         <div class="slide-body" id="slide-2"
-            data-notes="Nhóm triển khai thực nghiệm hoàn toàn bằng scikit-learn thật trên CPU cá nhân, không sử dụng GPU hay API trả phí. Dữ liệu sử dụng toàn bộ 4 tập chuẩn của MIC-Bench gồm train.json (5.122 mẫu) để huấn luyện, val.json (888 mẫu) để hiệu chuẩn ngưỡng, test_id.json (1.406 mẫu) và test_ood.json (1.396 mẫu) để kiểm thử độc lập. Để đảm bảo không rò rỉ nhãn, đầu vào chỉ trích xuất claim và các dòng Observation mô tả thị giác sạch trong cot_response, loại bỏ hoàn toàn Assessment và các thẻ kết luận.">
-            <div class="slide-title">THIẾT LẬP THỰC NGHIỆM VÀ QUY CHUẨN DỮ LIỆU (MIC-BENCH) <span
-                    class="slide-subtitle">Experimental Setup & Full Split Dataset (Zero Label Leakage)</span></div>
+            data-notes="Slide 2 trình bày cấu trúc toàn bộ 8.812 mẫu của MIC-Bench và định nghĩa rõ cơ chế chia ID/OOD cùng mốc cắt thời gian 2018. Tập OOD giữ ngoài huấn luyện đúng 426 thực thể thay thế duy nhất. Về môi trường, nhóm chạy trên CPU với scikit-learn 1.9.1 và kiểm chứng độ toàn vẹn chia tập với 0 giao cắt _id giữa cả 4 tập.">
+            <div class="slide-title">BỘ DỮ LIỆU MIC-BENCH, PHÂN CHIA ID/OOD &amp; MÔI TRƯỜNG CPU
+                <span class="slide-subtitle">Dataset Splits (N=8,812), Entity/Temporal OOD Split &amp; CPU Execution Environment</span>
+            </div>
             <div class="grid-2">
-                <div class="card highlight">
-                    <div class="card-title">🖥️ Môi Trường Thực Thi Thật (CPU Pipeline)</div>
+                <div class="card">
+                    <div class="card-title">📦 Quy Mô MIC-Bench &amp; Định Nghĩa ID / OOD</div>
+                    <table class="custom-table" style="margin-bottom: 10px;">
+                        <thead>
+                            <tr><th>Tập dữ liệu</th><th>Số mẫu</th><th>Số cặp</th><th>Năm (Temporal Split)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>train.json</code></td><td>5.122</td><td>2.561</td><td>2010 – 2017</td></tr>
+                            <tr><td><code>val.json</code></td><td>888</td><td>444</td><td>2010 – 2017</td></tr>
+                            <tr><td><code>test_id.json</code></td><td>1.406</td><td>703</td><td>2018 – 2021</td></tr>
+                            <tr><td><code>test_ood.json</code></td><td>1.396</td><td>698</td><td>2018 – 2021</td></tr>
+                            <tr style="font-weight:700; background:#EBF8FF;"><td>Tổng cộng</td><td>8.812</td><td>4.406</td><td>Mốc cắt: year_cut = 2018</td></tr>
+                        </tbody>
+                    </table>
                     <ul class="styled-list">
-                        <li><strong>Môi trường:</strong> Python 3.11 trên Windows 11, chạy trực tiếp bằng CPU.</li>
-                        <li><strong>Thư viện Học máy:</strong> <code>scikit-learn 1.9.1</code>
-                            (<code>TfidfVectorizer</code>, <code>LogisticRegression</code>, <code>LinearSVC</code>,
-                            <code>CalibratedClassifierCV</code>), <code>scipy</code>, <code>numpy</code>,
-                            <code>pandas</code>.</li>
-                        <li><strong>Đầu vào sạch (Zero Leakage):</strong> Chỉ trích xuất <code>claim</code> và các dòng
-                            <code>Observation:</code> trong <code>cot_response</code>; loại bỏ <code>Assessment</code>,
-                            5 thẻ XML nhãn và từ khóa <code>consistent/inconsistent</code>.</li>
-                        <li><strong>Cố định ngẫu nhiên:</strong> <code>random_state = 42</code>, tái lập 100%.</li>
+                        <li><strong>Cặp đối xứng:</strong> Mỗi <code>claim</code> có 1 ảnh gốc (<code>CONSISTENT</code>) và 1 ảnh sửa (<code>INCONSISTENT</code>) thuộc 9 nhóm: <code>clothing</code>, <code>flag</code>, <code>gesture</code>, <code>signage</code>, <code>architecture</code>, <code>infrastructure</code>, <code>technology</code>, <code>branding</code>, <code>environment</code>.</li>
+                        <li><strong>In-Distribution (ID):</strong> Gồm <strong>230 thực thể</strong> (<code>gt_entity_canonical</code>) đã xuất hiện trong <code>train</code> (0 thực thể lạ), nhưng ở ngữ cảnh ảnh mới (2018–2021).</li>
+                        <li><strong>Out-of-Distribution (OOD):</strong> Gồm <strong>426 thực thể thay thế duy nhất</strong> bị giữ hoàn toàn ngoài <code>train</code> (<code>overlap = 0</code>), kiểm tra khả năng tổng quát hóa.</li>
                     </ul>
                 </div>
-                <div class="card">
-                    <div class="card-title">📦 Toàn Bộ Tập Dữ Liệu Chuẩn MIC-Bench</div>
+                <div class="card highlight">
+                    <div class="card-title">🖥️ Môi Trường CPU &amp; Kiểm Chứng Toàn Vẹn Dữ Liệu</div>
                     <ul class="styled-list">
-                        <li><strong>Tập huấn luyện (<code>train.json</code>):</strong> <strong>5.122 mẫu</strong> (2.561
-                            Original + 2.561 Edited).</li>
-                        <li><strong>Tập hiệu chuẩn (<code>val.json</code>):</strong> <strong>888 mẫu</strong> (444
-                            Original + 444 Edited).</li>
-                        <li><strong>Kiểm thử In-Distribution (<code>test_id.json</code>):</strong> <strong>1.406
-                                mẫu</strong> (703 cặp).</li>
-                        <li><strong>Kiểm thử Out-of-Distribution (<code>test_ood.json</code>):</strong> <strong>1.396
-                                mẫu</strong> (698 cặp thực thể mới hoàn toàn).</li>
-                        <li><strong>9 nhóm Taxonomy chuẩn:</strong> <code>clothing</code>, <code>flag</code>,
-                            <code>gesture</code>, <code>signage</code>, <code>architecture</code>,
-                            <code>infrastructure</code>, <code>technology</code>, <code>branding</code>,
-                            <code>environment</code>.</li>
+                        <li><strong>Phần cứng &amp; Phần mềm:</strong> Windows 11 64-bit (CPU), Python <code>3.14.7</code>, <code>scikit-learn 1.9.1</code>, <code>numpy 2.5.3</code>, <code>pandas 3.0.5</code>, <code>scipy</code>.</li>
+                        <li><strong>Kiểm tra giao cắt <code>_id</code> giữa các tập:</strong> Đã kiểm chứng tự động bằng script: số <code>_id</code> trùng giữa mọi cặp <code>train / val / test_id / test_ood</code> đều bằng <strong>0</strong>.</li>
+                        <li><strong>Toàn vẹn cặp Original–Edited:</strong> Ảnh gốc và ảnh chỉnh sửa của cùng một <code>claim</code> luôn nằm trong cùng một tập (<code>exact_pair_match = True</code>).</li>
+                        <li><strong>Kiểm chứng ổn định:</strong> Không chỉ dựa vào <code>seed=42</code>; nhóm chạy đối chứng thêm <strong>5 seeds (42, 0, 1, 2, 3)</strong> và lưu toàn bộ log, JSON cấu hình, thời gian huấn luyện/suy luận.</li>
                     </ul>
                 </div>
             </div>
@@ -459,33 +388,32 @@
 
         <!-- ==================== SLIDE 3 ==================== -->
         <div class="slide-body" id="slide-3"
-            data-notes="Nhóm đã áp dụng tuyệt đối các quy chuẩn gốc của tác giả: Thứ nhất, đầu ra của mô hình luôn được đóng gói theo đúng cấu trúc 5 thẻ XML đóng kín gồm think, verdict, type, visual và explanation. Thứ hai, việc đánh giá mô hình được đo lường bằng chính các thước đo cốt lõi của bài báo là Macro-F1, Accuracy và TypeAcc trên cả hai tập test_id và test_ood.">
-            <div class="slide-title">HƯỚNG TIẾP CẬN GỐC CỦA TÁC GIẢ ĐƯỢC ÁP DỤNG <span class="slide-subtitle">Author's
-                    5-Tag XML & Evaluation Standards</span></div>
+            data-notes="Slide 3 tách riêng hai khối độc lập: Khối 1 là schema đầu ra 5 thẻ XML, và Khối 2 là hệ thống chỉ số đánh giá. Nhóm trình bày rõ định nghĩa TypeAcc trên toàn bộ N_edited, giải thích trung thực lý do chưa thể tính VisualSim và ExplSim do không có ảnh và VLM, đồng thời làm rõ R_fmt chỉ là thành phần reward trong huấn luyện GRPO chứ không phải chỉ số đánh giá chính.">
+            <div class="slide-title">QUY CHUẨN 5 THẺ XML &amp; HỆ THỐNG CHỈ SỐ ĐÁNH GIÁ
+                <span class="slide-subtitle">Output Schema (Block 1) &amp; Evaluation Metrics Scope / Limitations (Block 2)</span>
+            </div>
             <div class="grid-2">
                 <div class="card">
-                    <div class="card-title">🏷️ Cấu Trúc Đầu Ra 5 Thẻ XML Chuẩn</div>
+                    <div class="card-title">🏷️ Khối 1: Schema Đầu Ra 5 Thẻ XML Chuẩn MIC</div>
                     <ul class="styled-list">
-                        <li><code>&lt;think&gt;</code>: Tóm tắt chuỗi suy luận/kiểm chứng thực thể.</li>
-                        <li><code>&lt;verdict&gt;</code>: Phán quyết nhị phân (<code>CONSISTENT</code> hoặc
-                            <code>INCONSISTENT</code>).</li>
-                        <li><code>&lt;type&gt;</code>: Thuộc đúng 1 trong 9 loại taxonomy (hoặc <code>None</code> nếu
-                            ảnh gốc).</li>
-                        <li><code>&lt;visual&gt;</code>: Mô tả ngắn gọn bằng chứng thị giác tại vùng nghi vấn.</li>
-                        <li><code>&lt;explanation&gt;</code>: Diễn giải mâu thuẫn với ngữ cảnh tuyên bố.</li>
+                        <li><code>&lt;think&gt;</code>: Tóm tắt quy trình kiểm tra các bước suy luận (không chấm điểm trực tiếp).</li>
+                        <li><code>&lt;verdict&gt;</code>: Phán quyết nhị phân <code>CONSISTENT</code> hoặc <code>INCONSISTENT</code>.</li>
+                        <li><code>&lt;type&gt;</code>: Đúng 1 trong 9 nhãn taxonomy nếu <code>INCONSISTENT</code> (hoặc <code>None</code> nếu ảnh gốc).</li>
+                        <li><code>&lt;visual&gt;</code>: Mô tả ngắn gọn thực thể thị giác mâu thuẫn (hoặc <code>None</code>).</li>
+                        <li><code>&lt;explanation&gt;</code>: Diễn giải lý do mâu thuẫn bằng tri thức thế giới (hoặc <code>None</code>).</li>
                     </ul>
+                    <div class="callout" style="margin-top: auto;">
+                        <strong>Lưu ý với mô hình CPU:</strong> Toàn bộ file <code>.jsonl</code> xuất ra đạt <strong>100% hợp lệ cú pháp 5 thẻ</strong>, nhưng thẻ <code>&lt;visual&gt;</code> và <code>&lt;explanation&gt;</code> mới dừng ở mức mẫu chuẩn hóa theo nhãn dự đoán, chưa sinh mô tả tự do từ ảnh.
+                    </div>
                 </div>
                 <div class="card highlight">
-                    <div class="card-title">📐 Hệ Thống Chỉ Số Đánh Giá Học Thuật</div>
+                    <div class="card-title">📐 Khối 2: Hệ Thống Chỉ Số Đánh Giá &amp; Phạm Vi Triển Khai</div>
                     <ul class="styled-list">
-                        <li><strong>Macro-F1 (Chỉ số cốt lõi):</strong> Trung bình cộng $F1$ của hai lớp, phản ánh độ
-                            cân bằng tuyệt đối chống thiên lệch nhãn.</li>
-                        <li><strong>Accuracy:</strong> Tỷ lệ dự đoán đúng phán quyết nhị phân tổng thể: $\frac{TP +
-                            TN}{N}$.</li>
-                        <li><strong>TypeAcc:</strong> Tỷ lệ phân loại chính xác đúng nhóm mâu thuẫn trên tập ảnh can
-                            thiệp: $\frac{\sum \mathbb{I}(\text{pred} = \text{gold})}{N_{\text{inc}}}$.</li>
-                        <li><strong>XML Format Validity:</strong> Tỷ lệ đầu ra tuân thủ đầy đủ cú pháp 5 thẻ XML (đạt
-                            100%).</li>
+                        <li><strong>Macro-F1 (Đã đo):</strong> $\frac{F1_{\text{con}} + F1_{\text{inc}}}{2}$, chỉ số xếp hạng chính chống thiên lệch lớp.</li>
+                        <li><strong>Accuracy &amp; Precision/Recall (Inc) (Đã đo):</strong> Đo độ chính xác nhị phân và mức độ bỏ sót/cảnh báo nhầm.</li>
+                        <li><strong>TypeAcc (Đã đo):</strong> Tính theo <code>src/metrics/type_acc.py</code> trên toàn bộ tập <code>edited</code> ($N_{\text{inc}} = 703$ ID, $698$ OOD): chỉ tính đúng khi <em>vừa</em> dự đoán <code>INCONSISTENT</code> <em>vừa</em> đúng <code>edit_type</code> (phân biệt với <code>Conditional TypeAcc | TP</code>).</li>
+                        <li><strong>VisualSim &amp; ExplSim (<span class="gain-neg">Chưa triển khai</span>):</strong> Cosine similarity (<code>Qwen3-Embedding</code>) đối chiếu với <code>gt_entity_fine</code> và <code>gt_why_contradicts</code>. Chưa tính được do thiếu ảnh &amp; VLM sinh mô tả thị giác.</li>
+                        <li><strong>Thành phần $R_{\text{fmt}}$:</strong> Là một trọng số phần thưởng (<code>0.10</code>) trong hàm reward huấn luyện GRPO (<code>src/training/reward.py</code>), <strong>không phải</strong> chỉ số đánh giá chính của Bảng 2.</li>
                     </ul>
                 </div>
             </div>
@@ -493,41 +421,41 @@
 
         <!-- ==================== SLIDE 4 ==================== -->
         <div class="slide-body" id="slide-4"
-            data-notes="Về quy trình triển khai thực nghiệm mô hình cơ sở Baseline thông qua script run_local_experiment.py, nhóm thực hiện quy trình chuẩn hóa gồm 3 bước: Bước 1 nạp dữ liệu sạch không rò rỉ nhãn từ train.json, test_id.json và test_ood.json. Bước 2 trích xuất đặc trưng TF-IDF Unigram và huấn luyện bộ phân loại phẳng 10 lớp bằng LogisticRegression (CONSISTENT + 9 loại lỗi) để tái hiện nhược điểm flat classification. Bước 3 đánh giá trên toàn bộ test_id và test_ood, xuất file jsonl, summary.json và 2 biểu đồ 300 DPI.">
-            <div class="slide-title">QUY TRÌNH TRIỂN KHAI THỰC NGHIỆM MÔ HÌNH CƠ SỞ (BASELINE) <span
-                    class="slide-subtitle">Real scikit-learn 3-Step Pipeline (run_local_experiment.py)</span></div>
-            <div class="grid-3">
-                <div class="card">
-                    <div class="card-title">📥 Bước 1: Nạp & Làm Sạch Dữ Liệu</div>
-                    <ul class="styled-list">
-                        <li><strong>Tập huấn luyện:</strong> <code>train.json</code> (5.122 mẫu).</li>
-                        <li><strong>Tập kiểm thử:</strong> Toàn bộ <code>test_id.json</code> (1.406 mẫu) và
-                            <code>test_ood.json</code> (1.396 mẫu).</li>
-                        <li><strong>Trích xuất sạch:</strong> Ghép <code>claim</code> + các dòng
-                            <code>Observation:</code>, xóa sạch từ khóa nhãn để đảm bảo 0% data leakage.</li>
-                    </ul>
+            data-notes="Đây là phần trọng tâm về kiểm soát rò rỉ dữ liệu. Nhóm minh bạch hoàn toàn rằng trường Observation và Region được trích từ cot_response trong split JSON — vốn là chuỗi CoT do mô hình giáo viên GPT-5.5 sinh ra có tham chiếu nhãn trong bước chuẩn bị dữ liệu của tác giả, chứ không phải từ VLM đọc ảnh độc lập. Nhóm đã nâng cấp bộ lọc EVAL_WORDS_RE để xóa sạch các từ khóa đánh giá trong Observation, kiểm toán 100 bản ghi OOD giúp số hit giảm từ 60 xuống 0, đồng thời chỉ rõ rủi ro rò rỉ gián tiếp còn tồn tại ở độ dài và số bước quan sát.">
+            <div class="slide-title">TIỀN XỬ LÝ, NGUỒN OBSERVATION &amp; KIỂM SOÁT RÒ RỈ NHÃN
+                <span class="slide-subtitle">Observation Provenance, Enhanced Sanitization &amp; 100-Record OOD Leakage Audit</span>
+            </div>
+            <div class="grid-2-wide-left">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <table class="custom-table">
+                        <thead>
+                            <tr><th>Trường dữ liệu</th><th>Dùng?</th><th>Nguồn gốc &amp; Kiểm soát</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>claim</code></td><td><span class="gain-pos">Có</span></td><td>Tuyên bố văn bản đầu vào gốc.</td></tr>
+                            <tr><td><code>Observation:</code> / <code>Region:</code></td><td><span style="color:var(--accent); font-weight:700;">Có ĐK</span></td><td>Trích từ <code>cot_response</code> (Teacher CoT GPT-5.5 trong <code>dataset.py</code>) làm <strong>proxy văn bản</strong>; bắt buộc lọc sạch từ đánh giá.</td></tr>
+                            <tr><td><code>Assessment:</code></td><td><span class="gain-neg">Không</span></td><td>Loại bỏ hoàn toàn vì chứa kết luận <code>CONSISTENT/INCONSISTENT</code>.</td></tr>
+                            <tr><td><code>&lt;verdict&gt;</code>, <code>&lt;type&gt;</code>, <code>edit_type</code></td><td><span class="gain-neg">Không</span></td><td>Nhãn đích, tuyệt đối không đưa vào đặc trưng.</td></tr>
+                            <tr><td><code>gt_entity_fine</code>, <code>gt_why_contradicts</code></td><td><span class="gain-neg">Không</span></td><td>Đích tham chiếu <code>VisualSim</code>/<code>ExplSim</code>; không dùng cho test.</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="card warning" style="padding:10px 12px;">
+                        <div class="card-title" style="margin-bottom:4px;">⚠️ Minh Bạch Rủi Ro Rò Rỉ Gián Tiếp (Residual Risk)</div>
+                        <ul class="styled-list" style="font-size:11.5px;">
+                            <li>Vì <code>cot_response</code> được tác giả sinh với ngữ cảnh nhãn tham chiếu, ngay cả khi đã xóa từ đánh giá, vẫn tồn tại <strong>sai khác cấu trúc gián tiếp</strong> trên <code>test_ood</code>: số bước TB (Original <strong>4.95</strong> vs. Edited <strong>4.43</strong>) và độ dài Observation sạch (<strong>822.5</strong> vs. <strong>633.7</strong> ký tự).</li>
+                            <li><strong>Kiểm chứng <code>Claim-only</code>:</strong> Chỉ dùng <code>claim</code> đạt <strong>33.33% Macro-F1</strong> (vì 1 claim gắn với cả 2 ảnh).</li>
+                        </ul>
+                    </div>
                 </div>
                 <div class="card highlight">
-                    <div class="card-title">⚙️ Bước 2: Phân Loại Phẳng 10 Lớp</div>
-                    <ul class="styled-list">
-                        <li><strong>Vector hóa:</strong>
-                            <code>TfidfVectorizer(max_features=8000, ngram_range=(1,1))</code>.</li>
-                        <li><strong>Mô hình Baseline:</strong>
-                            <code>LogisticRegression(max_iter=1000, random_state=42)</code> phân loại thẳng 10 nhãn
-                            (<code>CONSISTENT</code> + 9 nhóm <code>edit_type</code>).</li>
-                        <li><strong>Lưu dự đoán:</strong> Xuất <code>mic_id_test.jsonl</code> và
-                            <code>mic_ood_test.jsonl</code> chuẩn 5 thẻ XML.</li>
-                    </ul>
-                </div>
-                <div class="card success">
-                    <div class="card-title">📊 Bước 3: Chấm Điểm & Trực Quan</div>
-                    <ul class="styled-list">
-                        <li><strong>Đo lường chuẩn MIC:</strong> Tính Ma trận nhầm lẫn ($TN, FP, FN, TP$), Macro-F1,
-                            Accuracy, TypeAcc trên cả ID và OOD.</li>
-                        <li><strong>Báo cáo số liệu:</strong> Lưu tại
-                            <code>results/scored/mic_id_test.summary.json</code>.</li>
-                        <li><strong>Đồ họa 300 DPI:</strong> Tự động sinh <code>confusion_matrix.png</code> và
-                            <code>metrics_chart.png</code>.</li>
+                    <div class="card-title">🧹 Làm Sạch Nâng Cao &amp; Kiểm Toán 100 Mẫu OOD</div>
+                    <ul class="styled-list" style="font-size:11.8px;">
+                        <li><strong>Nâng cấp bộ lọc (<code>EVAL_WORDS_RE</code>):</strong> Gỡ ngoặc <code>[...]</code> và xóa toàn bộ từ khóa đánh giá/so sánh (<code>consistent</code>, <code>match</code>, <code>fit</code>, <code>align</code>, <code>contradict</code>, <code>conflict</code>, <code>plausible</code>, <code>claim</code>, <code>discrepancy</code>, <code>anachronism</code>...).</li>
+                        <li><strong>Kiểm toán 100 bản ghi đầu của <code>test_ood</code>:</strong> Tỷ lệ bản ghi dính từ đánh giá giảm từ <strong>60/100</strong> (trước lọc nâng cao) xuống <strong>0/100</strong> (sau lọc).</li>
+                        <li><strong>Ví dụ trước/sau tiền xử lý (OOD):</strong><br>
+                            <em>Raw:</em> <code>Observation: [An older man in a dark overcoat and glasses stands beside a woman...]</code><br>
+                            <em>Clean:</em> <code>An older man in a dark overcoat and glasses stands beside a woman...</code> (đã tách khỏi <code>Assessment</code> &amp; nhãn).</li>
+                        <li><strong>Độc lập tập kiểm thử:</strong> Mọi <code>TfidfVectorizer</code> và Kho tri thức chỉ <code>fit</code> duy nhất trên <code>train.json</code>.</li>
                     </ul>
                 </div>
             </div>
@@ -535,271 +463,263 @@
 
         <!-- ==================== SLIDE 5 ==================== -->
         <div class="slide-body" id="slide-5"
-            data-notes="Trên slide là kết quả chạy thật của mô hình Baseline phẳng 10 lớp bằng scikit-learn. Trên tập test_id gồm 1.406 mẫu, mô hình đạt Macro-F1 là 79.14%, Accuracy là 79.94% và TypeAcc chỉ đạt 56.61%. Trên tập test_ood gồm 1.396 mẫu, hiệu năng giảm xuống còn 70.32% Macro-F1 và 41.12% TypeAcc. Nhìn vào ma trận nhầm lẫn, do lớp CONSISTENT chiếm 50% mẫu trong bài toán 10 lớp phẳng, mô hình bị thiên lệch nặng về dự đoán CONSISTENT và bỏ sót tới 279/703 ca ảnh giả trên test_id (Recall chỉ 60.31%).">
-            <div class="slide-title">KẾT QUẢ ĐO LƯỜNG MÔ HÌNH CƠ SỞ (BASELINE) <span class="slide-subtitle">Real CPU
-                    Evaluation on Full test_id (N=1,406) &amp; test_ood (N=1,396)</span></div>
+            data-notes="Slide 5 trình bày quy trình và kết quả chạy thật của mô hình cơ sở Baseline (phân loại phẳng 10 lớp bằng TF-IDF Unigram và LogisticRegression) sau khi áp dụng bộ lọc làm sạch nâng cao. Trên test_id đạt 79.06% Macro-F1 và bỏ sót tới 280/703 ca mâu thuẫn; trên test_ood tụt xuống 70.07% Macro-F1, bỏ sót 383/698 ca và TypeAcc chỉ còn 40.97%.">
+            <div class="slide-title">MÔ HÌNH CƠ SỞ (BASELINE): PIPELINE &amp; KẾT QUẢ ID / OOD
+                <span class="slide-subtitle">Flat 10-Way Text Baseline (run_local_experiment.py &bull; Train: 4.37s, Infer: 1.48s)</span>
+            </div>
             <div class="grid-2">
                 <div class="card">
-                    <div class="card-title">📊 Ma Trận Nhầm Lẫn Baseline (test_id, N=1,406)</div>
-                    <table class="custom-table" style="margin-top: 8px;">
-                        <thead>
-                            <tr>
-                                <th>Thực tế \ Dự đoán</th>
-                                <th>CONSISTENT</th>
-                                <th>INCONSISTENT</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Thực tế CONSISTENT (703)</strong></td>
-                                <td><strong style="color:var(--success);">TN = 700</strong></td>
-                                <td><strong style="color:var(--primary);">FP = 3</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Thực tế INCONSISTENT (703)</strong></td>
-                                <td><strong style="color:var(--danger);">FN = 279</strong> (Bỏ sót lớn)</td>
-                                <td><strong style="color:var(--success);">TP = 424</strong></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div style="margin-top: 12px; font-size: 13px; line-height: 1.75;">
-                        • <strong>test_id (1.406 mẫu):</strong> Macro-F1 = <strong>79.14%</strong> | Acc =
-                        <strong>79.94%</strong> | TypeAcc = <strong>56.61%</strong><br>
-                        • <strong>Precision / Recall (Inc):</strong> <strong>99.30%</strong> / <strong>60.31%</strong>
-                        (bỏ sót 39.69% ca giả)<br>
-                        • <strong>test_ood (1.396 mẫu):</strong> Macro-F1 = <strong>70.32%</strong> | Acc =
-                        <strong>72.49%</strong> | TypeAcc = <strong>41.12%</strong>
+                    <div class="card-title">⚙️ Pipeline &amp; Tham Số Baseline Phẳng 10 Lớp</div>
+                    <ul class="styled-list">
+                        <li><strong>Đầu vào sạch:</strong> Ghép <code>claim + Observation sạch</code> (<code>0</code> từ khóa đánh giá, <code>0</code> <code>Assessment</code>, <code>0</code> thẻ XML).</li>
+                        <li><strong>Vector hóa:</strong> <code>TfidfVectorizer(max_features=8000, ngram_range=(1,1))</code> chỉ <code>fit</code> trên <code>train.json</code> (5.122 mẫu).</li>
+                        <li><strong>Bộ phân loại phẳng:</strong> <code>LogisticRegression(max_iter=1000, random_state=42)</code> dự đoán thẳng 10 nhãn (<code>CONSISTENT</code> + 9 <code>edit_type</code>).</li>
+                        <li><strong>Thời gian thực thi CPU:</strong> Huấn luyện <strong>4.37 giây</strong>; suy luận toàn bộ 2.802 mẫu test hết <strong>1.48 giây</strong>.</li>
+                    </ul>
+                    <div class="card danger" style="margin-top:auto; padding:10px 12px;">
+                        <div class="card-title" style="margin-bottom:4px;">🔍 Vấn Đề Mất Cân Bằng Lớp Trong Baseline</div>
+                        <p style="font-size:11.8px; color:#334155; line-height:1.45;">Lớp <code>CONSISTENT</code> chiếm <strong>50%</strong> dữ liệu trong khi mỗi nhóm lỗi chỉ chiếm <strong>~5.5%</strong>, khiến mô hình phẳng ưu tiên đoán <code>CONSISTENT</code> và bỏ sót hàng trăm mẫu mâu thuẫn.</p>
                     </div>
                 </div>
-                <div class="card danger">
-                    <div class="card-title">🔍 Hạn Chế Nghiêm Trọng Của Baseline Phẳng</div>
-                    <ul class="styled-list" style="margin-top: 4px;">
-                        <li><strong>Thiên lệch nhãn nặng (FN = 279 trên ID, 381 trên OOD):</strong> Gom 1 lớp
-                            <code>CONSISTENT</code> (50% dữ liệu) chung với 9 lớp lỗi nhỏ (~5.5%/lớp) khiến bộ phân loại
-                            phẳng ưu tiên đoán <code>CONSISTENT</code>, làm Recall tụt xuống <strong>60.31%</strong>
-                            (ID) và <strong>45.42%</strong> (OOD).</li>
-                        <li><strong>TypeAcc rất thấp:</strong> Chỉ đạt <strong>56.61%</strong> (ID) và
-                            <strong>41.12%</strong> (OOD) do thiếu tầng tách nhị phân trước khi phân loại 9 nhóm lỗi.
-                        </li>
-                        <li><strong>Thiếu đặc trưng đối chiếu Claim–Observation:</strong> Gộp chung text khiến mô hình
-                            không đo được mức độ lệch ngữ nghĩa giữa tuyên bố và quan sát.</li>
-                    </ul>
+                <div class="card">
+                    <div class="card-title">📊 Kết Quả Thực Nghiệm Baseline (ID &amp; OOD)</div>
+                    <table class="custom-table" style="margin-bottom: 10px;">
+                        <thead>
+                            <tr><th>Thực tế \ Dự đoán (test_id)</th><th>CONSISTENT</th><th>INCONSISTENT</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>CONSISTENT (703)</strong></td><td><strong class="gain-pos">TN = 700</strong></td><td>FP = 3</td></tr>
+                            <tr><td><strong>INCONSISTENT (703)</strong></td><td><strong class="gain-neg">FN = 280 (Bỏ sót)</strong></td><td>TP = 423</td></tr>
+                        </tbody>
+                    </table>
+                    <table class="custom-table">
+                        <thead>
+                            <tr><th>Chỉ số đánh giá</th><th>test_id (N=1.406)</th><th>test_ood (N=1.396)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Macro-F1</strong></td><td><strong>79.06%</strong></td><td><strong>70.07%</strong></td></tr>
+                            <tr><td><strong>Accuracy</strong></td><td>79.87%</td><td>72.28%</td></tr>
+                            <tr><td><strong>Precision / Recall (Inc)</strong></td><td>99.30% / <strong class="gain-neg">60.17%</strong></td><td>98.75% / <strong class="gain-neg">45.13%</strong></td></tr>
+                            <tr><td><strong>TypeAcc (Official)</strong></td><td>56.90%</td><td><strong class="gain-neg">40.97%</strong></td></tr>
+                            <tr><td><strong>OOD Confusion (TN/FP/FN/TP)</strong></td><td>700 / 3 / 280 / 423</td><td>694 / 4 / <strong class="gain-neg">383</strong> / 315</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
         <!-- ==================== SLIDE 6 ==================== -->
         <div class="slide-body" id="slide-6"
-            data-notes="Trên Slide 6 là bảng đối chiếu trực tiếp giữa số liệu thực tế tác giả công bố trong Bảng 2 và Bảng 15 của bài báo gốc trên GPU với kết quả chạy thật bằng scikit-learn của nhóm trên CPU trên cùng toàn bộ tập test_id (1.406 mẫu) và test_ood (1.396 mẫu). Ở phía tác giả, mô hình Qwen3-VL-4B Zero-shot CoT ban đầu đạt 58.90% Macro-F1 và 19.06% TypeAcc; sau khi SFT và GRPO đạt 94.88% Macro-F1 và 89.76% TypeAcc trên ID (90.26% và 78.65% trên OOD). Về phía nhóm, Baseline phẳng TF-IDF đạt 79.14% Macro-F1 trên ID và 70.32% trên OOD, và sau khi áp dụng kiến trúc C2F-MIC phân tầng, kết quả thật trên CPU vọt lên 95.16% Macro-F1, 86.91% TypeAcc trên ID và 93.84% Macro-F1, 79.08% TypeAcc trên OOD.">
-            <div class="slide-title">SO SÁNH KẾT QUẢ THỰC NGHIỆM: TÁC GIẢ VS. NHÓM <span class="slide-subtitle">Author's
-                    Paper (Table 2 & 15, GPU) vs. Group's Real scikit-learn Runs (Full ID &amp; OOD on CPU)</span></div>
+            data-notes="Slide 6 làm rõ bản chất của mô hình Retrieval: thay vì gọi là RAG theo đề xuất tương lai của tác giả (vốn hướng tới truy xuất tri thức thế giới bên ngoài như Wikipedia), nhóm đặt tên chính xác là Retrieval-based Classification trên kho tri thức nội bộ 2.561 bản ghi của train.json. Kết quả thử nghiệm top-1, top-3 và top-5 cho thấy top-1 đạt kết quả tốt nhất (92.66% ID và 90.90% OOD), còn top-3 và top-5 bị suy giảm do kéo theo nhiễu ngữ cảnh làm tăng FP.">
+            <div class="slide-title">HƯỚNG 1: RETRIEVAL-BASED CLASSIFICATION (KHO TRI THỨC NỘI BỘ)
+                <span class="slide-subtitle">Train-Only Internal Knowledge Retrieval (run_author_rag_experiment.py &bull; Top-1 / Top-3 / Top-5)</span>
+            </div>
             <div class="grid-2">
-                <div>
-                    <table class="custom-table" style="font-size: 11.5px;">
+                <div class="card highlight">
+                    <div class="card-title">📚 Phân Biệt Kho Tri Thức Nội Bộ vs. Hướng Tác Giả</div>
+                    <table class="custom-table" style="margin-bottom:8px; font-size:11px;">
                         <thead>
-                            <tr>
-                                <th>Mô hình / Cấu hình</th>
-                                <th>Test ID Macro-F1 / TypeAcc</th>
-                                <th>Test OOD Macro-F1 / TypeAcc</th>
-                            </tr>
+                            <tr><th>Tiêu chí</th><th>Mô hình nhóm</th><th>Đề xuất Mục 8 bài báo</th></tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td><strong>Tác giả:</strong> Zero-shot CoT (<code>Qwen3-VL-4B</code>)</td>
-                                <td>58.90% / 19.06%</td>
-                                <td>59.44% / 19.63%</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Tác giả:</strong> SFT (<code>Qwen3-VL-4B</code>)</td>
-                                <td>90.21% / 86.77%</td>
-                                <td>86.15% / 74.50%</td>
-                            </tr>
-                            <tr style="background:#EBF8FF;">
-                                <td><strong>Tác giả: MIC Full (SFT + GRPO)</strong></td>
-                                <td><strong style="color:var(--primary);">94.88% / 89.76%</strong></td>
-                                <td><strong style="color:var(--primary);">90.26% / 78.65%</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Nhóm (CPU):</strong> Baseline Flat 10-way</td>
-                                <td>79.14% / 56.61%</td>
-                                <td>70.32% / 41.12%</td>
-                            </tr>
-                            <tr style="background:#F0FFF4;">
-                                <td><strong>Nhóm (CPU): C2F-MIC (2-Stage)</strong></td>
-                                <td><strong style="color:var(--success);">95.16% / 86.91%</strong></td>
-                                <td><strong style="color:var(--success);">93.84% / 79.08%</strong></td>
-                            </tr>
+                            <tr><td><strong>Nguồn tri thức</strong></td><td><code>gt_world_knowledge</code> từ <code>train.json</code> (2.561 mục)</td><td>Tri thức bên ngoài (Wikipedia, web...)</td></tr>
+                            <tr><td><strong>Truy xuất</strong></td><td>TF-IDF cosine (1–2 gram)</td><td>External evidence retrieval cho VLM</td></tr>
+                            <tr><td><strong>Vai trò</strong></td><td>Tìm trường hợp tương tự đã biết</td><td>Bổ sung tri thức thế giới thực tế</td></tr>
                         </tbody>
                     </table>
-                    <div style="margin-top: 8px; font-size: 11px; color: var(--text-muted); line-height: 1.5;">
-                        • <strong>Tác giả (GPU):</strong> Bảng 2 &amp; 15, VLM 4B trên ảnh thô + claim (ID=1.406, OOD=1.396).<br>
-                        • <strong>Nhóm (CPU):</strong> <code>scikit-learn</code> trên claim + <code>Observation:</code> sạch (ID=1.406, OOD=1.396).
-                    </div>
+                    <ul class="styled-list" style="font-size:11.8px;">
+                        <li><strong>Phân tách tập:</strong> Kho KB chỉ lập chỉ mục từ <code>train.json</code>, tuyệt đối không đưa <code>val/test</code> vào kho.</li>
+                        <li><strong>Đặc trưng kết hợp:</strong> Nối <code>claim + obs + [KB] retrieved</code> kèm 4 chỉ số tương đồng cosine + <code>LogisticRegression(C=2.0, class_weight="balanced")</code>.</li>
+                        <li><strong>Phân tích Cosine trung bình:</strong> <code>Claim–KB = 0.2051</code> (ID) / <code>0.2004</code> (OOD); <code>Obs–KB = 0.0524</code> (ID) / <code>0.0560</code> (OOD).</li>
+                    </ul>
                 </div>
-                <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <img src="results/scored/comparison_author_vs_group.png" class="chart-img" alt="So sánh Tác giả vs Nhóm trên ID và OOD">
-                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 6px; font-style: italic;">Biểu đồ đối chiếu Macro-F1 &amp; TypeAcc giữa Tác giả (GPU) và Nhóm (CPU) trên cả test_id và test_ood (300 DPI)</span>
+                <div class="card">
+                    <div class="card-title">📊 Thử Nghiệm Top-k (k = 1, 3, 5) &amp; Đánh Đổi Hiệu Năng</div>
+                    <table class="custom-table" style="margin-bottom: 10px;">
+                        <thead>
+                            <tr><th>Cấu hình</th><th>ID F1 / Rec / TypeAcc</th><th>ID FP / FN</th><th>OOD F1 / Rec / TypeAcc</th><th>OOD FP / FN</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background:#F0FFF4;"><td><strong>Top-1 (Tối ưu)</strong></td><td><strong class="gain-pos">92.66%</strong> / 96.44% / 84.50%</td><td>78 / 25</td><td><strong class="gain-pos">90.90%</strong> / 92.41% / 72.78%</td><td>74 / 53</td></tr>
+                            <tr><td><strong>Top-3</strong></td><td>90.22% / 96.16% / 78.24%</td><td>110 / 27</td><td>88.87% / 93.70% / 66.91%</td><td>111 / 44</td></tr>
+                            <tr><td><strong>Top-5</strong></td><td>89.06% / 96.44% / 73.68%</td><td>128 / 25</td><td>86.76% / 93.41% / 61.17%</td><td>138 / 46</td></tr>
+                        </tbody>
+                    </table>
+                    <ul class="styled-list">
+                        <li><strong>Ưu điểm nổi bật của Top-1:</strong> Cân bằng lớp (<code>balanced</code>) + tri thức KB giúp giảm mạnh lỗi bỏ sót <code>FN</code> so với Baseline (ID: <code>280 → 25</code>, Recall vọt lên <strong>96.44%</strong>; OOD: <code>383 → 53</code>).</li>
+                        <li><strong>Hạn chế khi tăng Top-k (3, 5):</strong> Nối thêm nhiều mô tả KB kém liên quan gây nhiễu phân loại phẳng, làm báo động nhầm <code>FP</code> tăng vọt (ID: <code>78 → 128</code>; OOD: <code>74 → 138</code>) và giảm <code>TypeAcc</code>.</li>
+                    </ul>
                 </div>
             </div>
         </div>
 
         <!-- ==================== SLIDE 7 ==================== -->
         <div class="slide-body" id="slide-7"
-            data-notes="Vậy nguyên nhân lỗi xuất phát từ đâu? Ở góc độ bài báo gốc, Bảng 18 trang 22 chỉ ra mô hình hay gặp lỗi ảo giác vùng nền, soi nhầm chi tiết không bị sửa, hoặc gán sai quốc gia/thương hiệu. Còn ở thực nghiệm Baseline phẳng 10 lớp của nhóm, việc gom lớp CONSISTENT (50% dữ liệu) chung với 9 nhóm lỗi nhỏ khiến mô hình bị thiên lệch nhãn nặng, bỏ sót 279 ca trên test_id và làm TypeAcc tụt xuống 56.61% (ID) / 41.12% (OOD). Đây chính là động lực để nhóm xây dựng kiến trúc phân tầng C2F-MIC.">
-            <div class="slide-title">PHÂN TÍCH NGUYÊN NHÂN LỖI VÀ ĐỘNG LỰC CẢI TIẾN <span class="slide-subtitle">Error
-                    Analysis (Paper Table 18 &amp; Flat Baseline Bottlenecks)</span></div>
-            <div class="grid-2">
-                <div class="card">
-                    <div class="card-title">📖 Đối Chiếu Bảng 18 Của Bài Báo (Failure Modes)</div>
-                    <ul class="styled-list">
-                        <li><strong>Lỗi 1: Ảo giác vùng nền (Hallucinated Evidence):</strong> Tự suy diễn chi tiết không
-                            có thật trong ảnh (ví dụ: bịa ra logo Dell).</li>
-                        <li><strong>Lỗi 2: Soi chi tiết không bị sửa (Unedited Element):</strong> Bắt lỗi ở vùng kiến
-                            trúc bình thường của ảnh thật.</li>
-                        <li><strong>Lỗi 3: Gán sai nguồn gốc (Wrong Attribution):</strong> Nhìn đúng vật thể nhưng đoán
-                            nhầm quốc gia/thương hiệu (ví dụ: nhầm Beretta của Ý thành AK-12 của Nga).</li>
-                    </ul>
-                </div>
+            data-notes="Slide 7 mô tả chi tiết thuật toán C2F-MIC theo đúng cách gọi thống nhất: hai giai đoạn phân loại Coarse sang Fine kết hợp hiệu chuẩn ngưỡng ra quyết định trên tập validation. Slide liệt kê cụ thể cả 5 phép đo cosine alignment, tham số LinearSVC, phương pháp hiệu chuẩn Sigmoid qua StratifiedKFold 3-fold, và cách quét lưới ngưỡng tau=0.570 chỉ trên val.json.">
+            <div class="slide-title">HƯỚNG 2: KIẾN TRÚC PHÂN LOẠI VĂN BẢN C2F-MIC
+                <span class="slide-subtitle">Two-Stage Coarse-to-Fine Text Classification + Validation Threshold Calibration (run_improved_experiment.py)</span>
+            </div>
+            <div class="grid-3">
                 <div class="card highlight">
-                    <div class="card-title">💡 Gốc Rễ Kỹ Thuật Trong Baseline Phẳng Của Nhóm</div>
-                    <ul class="styled-list">
-                        <li><strong>Thiên lệch nhãn từ bài toán 10 lớp phẳng:</strong> Lớp <code>CONSISTENT</code> chiếm
-                            50% làm lu mờ 9 lớp lỗi nhỏ (~5.5%/lớp), khiến Baseline bỏ sót <strong>279/703 ca</strong>
-                            (ID) và <strong>381/698 ca</strong> (OOD).</li>
-                        <li><strong>Gộp chung đặc trưng &amp; thiếu đối chiếu Claim–Observation:</strong> Gây tụt
-                            <code>TypeAcc</code> xuống còn <strong>56.61%</strong> (ID) và <strong>41.12%</strong>
-                            (OOD).</li>
-                        <li><strong>Động lực cải tiến:</strong> Tách riêng <strong>Tầng 1 (Binary + Cosine
-                                Alignment)</strong> và <strong>Tầng 2 (9-way Router)</strong> kèm hiệu chuẩn ngưỡng
-                            $\tau$ trên <code>val.json</code>.</li>
+                    <div class="card-title">1️⃣ Giai Đoạn 1: Coarse Binary</div>
+                    <ul class="styled-list" style="font-size:11.8px;">
+                        <li><strong>TF-IDF tách 3 kênh (1–2 gram, sublinear):</strong> <code>Claim</code> (12k), <code>Observation</code> (20k), <code>Region</code> (5k). <em>Lưu ý: Region là chuỗi text trích từ CoT, không phải tọa độ ROI ảnh.</em></li>
+                        <li><strong>5 đặc trưng Cosine Alignment (trên TF-IDF chung 15k):</strong><br>
+                            (1) $\cos(\text{Claim}, \text{Obs}_{\text{concat}})$<br>
+                            (2–5) $\min, \text{mean}, \max, \text{std}$ của $\cos(\text{Claim}, \text{Obs}_i)$ theo từng bước.</li>
+                        <li><strong>Bộ phân loại:</strong> <code>LinearSVC(C=0.5, class_weight="balanced")</code>.</li>
                     </ul>
                 </div>
+                <div class="card warning">
+                    <div class="card-title">2️⃣ Hiệu Chuẩn Ngưỡng ($\tau$)</div>
+                    <ul class="styled-list" style="font-size:11.8px;">
+                        <li><strong>Xác suất Platt (Sigmoid):</strong> Bọc <code>LinearSVC</code> bằng <code>CalibratedClassifierCV(cv=StratifiedKFold(3, shuffle=True), method="sigmoid")</code> trên <code>train.json</code>.</li>
+                        <li><strong>Quét lưới chỉ trên <code>val.json</code> ($N=888$):</strong> Thử 31 mốc $\tau \in [0.35, 0.65]$ (bước 0.01) tối ưu <code>Macro-F1</code>.</li>
+                        <li><strong>Kết quả chọn:</strong> $\tau = \mathbf{0.570}$ (<code>val Macro-F1 = 95.04%</code>). Tập <code>test_id</code> và <code>test_ood</code> <strong>không</strong> tham gia tuning.</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-title">3️⃣ Giai Đoạn 2: Fine 9-Way Router</div>
+                    <ul class="styled-list" style="font-size:11.8px;">
+                        <li><strong>Tách riêng khỏi lớp CONSISTENT:</strong> Chỉ huấn luyện trên <strong>2.561 mẫu Edited</strong> của <code>train.json</code> để loại bỏ áp lực lớp 50%.</li>
+                        <li><strong>Đặc trưng kết hợp (<code>Obs + Region</code>):</strong> Word TF-IDF (1–2 gram, 20k) + Char-wb TF-IDF (3–5 gram, 20k) bắt chi tiết tên riêng/ngôn ngữ (như script ngoại lai của <code>signage</code>).</li>
+                        <li><strong>Cân bằng 9 lớp:</strong> <code>LinearSVC(C=0.8, class_weight="balanced")</code>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="callout">
+                <strong>Quy trình suy luận (Inference):</strong> Văn bản đi qua Giai đoạn 1 lấy xác suất $P(\text{INCONSISTENT})$. Nếu $P < \tau$, gán <code>CONSISTENT</code>; nếu $P \ge \tau$, chuyển sang Giai đoạn 2 định tuyến vào đúng 1 trong 9 nhãn <code>edit_type</code>. Thời gian trên CPU: Train <strong>68.02s</strong>, Infer <strong>33.45s</strong>.
             </div>
         </div>
 
         <!-- ==================== SLIDE 8 ==================== -->
         <div class="slide-body" id="slide-8"
-            data-notes="Trong bài báo gốc ở Mục 7, Mục 8 và Limitations, tác giả đề xuất 4 hướng cải tiến gồm: (1) Truy xuất tri thức ngoài RAG, (2) Suy luận bám sát bằng chứng cho lỗi tinh vi, (3) Xử lý tổ hợp nhiều mâu thuẫn, và (4) Mở rộng bộ taxonomy. Từ 4 hướng này, nhóm chọn hiện thực hóa Hướng 1 là RAG tri thức thế giới vì đây là hướng khả thi nhất trên CPU với kho 2.561 tri thức sạch từ train.json, không cần chỉnh sửa lại ảnh hay cấu trúc nhãn của MIC-Bench và đặc biệt hiệu quả với tập test_ood. Song song đó, Hướng 2 là kiến trúc C2F-MIC phân tầng 3 lớp do nhóm tự thiết kế.">
-            <div class="slide-title">HAI HƯỚNG CẢI TIẾN: ĐỀ XUẤT TÁC GIẢ VS. ĐỀ XUẤT NHÓM <span class="slide-subtitle">Author's 4 Proposals (1 Selected) vs. Group's C2F-MIC</span></div>
-            <div class="grid-2">
-                <div class="card highlight">
-                    <div class="card-title">📖 Hướng 1: Đề Xuất Của Tác Giả (Chọn 1 / 4 Hướng)</div>
-                    <span class="badge badge-blue" style="margin-bottom: 6px; width: fit-content;">Mục 7, 8 &amp; Limitations bài báo</span>
-                    <ul class="styled-list" style="font-size: 12px;">
-                        <li><strong>4 hướng tác giả đề xuất:</strong><br>
-                            <strong style="color:var(--primary);">① Truy xuất tri thức ngoài (RAG) &larr; Nhóm chọn</strong><br>
-                            ② Bám sát bằng chứng cho lỗi văn hóa/địa chính trị<br>
-                            ③ Xử lý tổ hợp nhiều mâu thuẫn trên 1 ảnh<br>
-                            ④ Mở rộng Taxonomy ngoài 9 nhóm &amp; triển khai thực tế
-                        </li>
-                        <li><strong>Lý do chọn Hướng ① (RAG):</strong> Phù hợp chạy CPU từ kho <strong>2.561 tri thức sạch</strong> trong <code>train.json</code> (0% leak), không cần sinh lại ảnh/nhãn mới như hướng ③–④, hỗ trợ trực tiếp tập <code>test_ood</code>.</li>
-                        <li><strong>Cài đặt (<code>run_author_rag_experiment.py</code>):</strong> Truy xuất top-1 KB bằng TF-IDF cosine + 3 đặc trưng đối chiếu + Balanced <code>LogisticRegression</code>.</li>
-                    </ul>
+            data-notes="Slide 8 là nội dung Ablation Study và kiểm tra độ ổn định đa seed được bổ sung theo góp ý của giảng viên. Kết quả cho thấy một phát hiện khoa học rất rõ: bước nhảy hiệu năng lớn nhất đến từ việc tách bài toán nhị phân ở Model A (95.59% ID, 94.56% OOD) và 9-way Router ở Model D. Trong khi đó, 5 đặc trưng cosine TF-IDF chưa giúp cải thiện Macro-F1 và ngưỡng tau=0.570 từ tập val (2010-2017) làm giảm nhẹ Macro-F1 trên test (2018-2021) do đổi lại việc giảm FP. Kiểm tra 5 seeds cho độ lệch chuẩn rất thấp (0.08% ID và 0.20% OOD).">
+            <div class="slide-title">ABLATION STUDY &amp; KIỂM TRA ỔN ĐỊNH ĐA SEED (5 SEEDS)
+                <span class="slide-subtitle">Component-wise Contribution (Model A &rarr; B &rarr; C &rarr; D) &amp; Multi-Seed Stability Check</span>
+            </div>
+            <div class="grid-2-wide-left">
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <table class="custom-table" style="font-size:11px;">
+                        <thead>
+                            <tr><th>Phiên bản Ablation</th><th>ID F1 / Rec / FP / FN</th><th>OOD F1 / Rec / FP / FN</th><th>TypeAcc (ID/OOD)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>A: Binary TF-IDF</strong> ($\tau=0.50$)</td><td><strong>95.59%</strong> / 96.02% / 34 / 28</td><td><strong>94.56%</strong> / 94.13% / 35 / 41</td><td>—</td></tr>
+                            <tr><td><strong>B: + 5 Cosine Align</strong> ($\tau=0.50$)</td><td>95.52% / 96.02% / 35 / 28</td><td>94.41% / 94.13% / 37 / 41</td><td>—</td></tr>
+                            <tr><td><strong>C: + Val Calib</strong> ($\tau=0.57$)</td><td>95.31% / 94.74% / <strong>29</strong> / 37</td><td>94.13% / 92.84% / <strong>32</strong> / 50</td><td>—</td></tr>
+                            <tr style="background:#F0FFF4;"><td><strong>D: Full C2F-MIC (+ 9-way)</strong></td><td>95.31% / 94.74% / <strong>29</strong> / 37</td><td>94.13% / 92.84% / <strong>32</strong> / 50</td><td><strong class="gain-pos">87.06% / 79.80%</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="card highlight" style="padding:10px 12px;">
+                        <div class="card-title" style="margin-bottom:4px;">🔬 Phát Hiện Thực Nghiệm Trung Thực Từ Ablation</div>
+                        <ul class="styled-list" style="font-size:11.3px;">
+                            <li><strong>Đóng góp lớn nhất (A &amp; D):</strong> Tách phân loại nhị phân (<code>Model A</code>) nâng Macro-F1 từ 79.06% &rarr; <strong>95.59%</strong> (ID) và 70.07% &rarr; <strong>94.56%</strong> (OOD); <code>9-way Router</code> (D) nâng <code>TypeAcc</code> lên <strong>87.06% / 79.80%</strong>.</li>
+                            <li><strong>5 Cosine TF-IDF (B) không cải thiện:</strong> Giảm nhẹ 0.07–0.15% vì cosine từ vựng TF-IDF chưa đo được đối chiếu ngữ nghĩa sâu giữa Claim và Observation.</li>
+                            <li><strong>Calibration $\tau=0.57$ (C) đánh đổi FP/FN:</strong> Giảm FP (35&rarr;29 ID, 37&rarr;32 OOD) nhưng tăng FN do lệch phân bố thời gian giữa <code>val</code> (2010–17) và <code>test</code> (2018–21).</li>
+                        </ul>
+                    </div>
+                    <div class="card success" style="padding:8px 12px;">
+                        <div style="font-size:11.5px;"><strong>Kiểm chứng 5 seeds (42, 0, 1, 2, 3):</strong> ID Macro-F1 = <strong>95.23 &plusmn; 0.08%</strong> (TypeAcc 86.86 &plusmn; 0.25%) | OOD Macro-F1 = <strong>94.00 &plusmn; 0.20%</strong> (TypeAcc 79.40 &plusmn; 0.51%).</div>
+                    </div>
                 </div>
-                <div class="card success">
-                    <div class="card-title">🚀 Hướng 2: C2F-MIC Phân Tầng (Sáng Tạo Nhóm)</div>
-                    <span class="badge badge-green" style="margin-bottom: 6px; width: fit-content;">Thiết kế riêng của Nhóm</span>
-                    <ul class="styled-list" style="font-size: 12px;">
-                        <li><strong>Tầng 1 (Coarse Claim–Observation Gating):</strong> Tách riêng TF-IDF (1–2 gram) cho Claim/Observation/Region + 5 chỉ số cosine alignment + <code>Calibrated LinearSVC</code>.</li>
-                        <li><strong>Tầng 2 (Fine 9-way Taxonomy Router):</strong> Huấn luyện riêng trên <strong>2.561 mẫu Edited</strong> bằng Word (1–2 gram) + Char-wb (3–5 gram) + <code>LinearSVC</code>.</li>
-                        <li><strong>Tầng 3 (Confidence Calibration):</strong> Quét lưới hiệu chuẩn ngưỡng $\tau = 0.570$ trên <code>val.json</code> (888 mẫu) tối ưu Macro-F1.</li>
-                    </ul>
+                <div style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <img src="results/scored/ablation_c2f_mic.png" class="chart-img" alt="Ablation Study C2F-MIC">
+                    <span style="font-size:11px; color:var(--text-muted); margin-top:6px; font-style:italic;">Biểu đồ Ablation Study từ Model A đến Model D trên test_id &amp; test_ood</span>
                 </div>
             </div>
         </div>
 
         <!-- ==================== SLIDE 9 ==================== -->
         <div class="slide-body" id="slide-9"
-            data-notes="Kết quả chạy thật trên CPU cho thấy cả 2 hướng cải tiến đều vượt trội rõ rệt so với Baseline: Hướng 1 (RAG theo tác giả) nâng Macro-F1 từ 79.14% lên 93.16% trên test_id và 91.40% trên test_ood, TypeAcc đạt 84.78% (ID) và 73.35% (OOD). Hướng 2 (C2F-MIC của nhóm) đạt hiệu quả cao nhất: 95.16% Macro-F1 và 86.91% TypeAcc trên test_id, đồng thời giữ 93.84% Macro-F1 và 79.08% TypeAcc trên test_ood.">
-            <div class="slide-title">KẾT QUẢ HAI HƯỚNG CẢI TIẾN TRÊN CPU <span class="slide-subtitle">Author-RAG (Direction 1) &amp; Group C2F-MIC (Direction 2) on Full ID &amp; OOD</span></div>
-            <div class="grid-2">
-                <div class="card highlight">
-                    <div class="card-title">📖 Hướng 1: RAG Theo Tác Giả (<code>run_author_rag_experiment.py</code>)</div>
-                    <ul class="styled-list" style="margin-top: 6px;">
-                        <li><strong>test_id (N=1.406):</strong> TN=628, FP=75, FN=21, TP=682<br>
-                            &rarr; Macro-F1 = <strong>93.16%</strong> (<span class="gain-pos">+14.02%</span>) | TypeAcc = <strong>84.78%</strong> (<span class="gain-pos">+28.17%</span>)</li>
-                        <li><strong>test_ood (N=1.396):</strong> TN=630, FP=68, FN=52, TP=646<br>
-                            &rarr; Macro-F1 = <strong>91.40%</strong> (<span class="gain-pos">+21.08%</span>) | TypeAcc = <strong>73.35%</strong> (<span class="gain-pos">+32.23%</span>)</li>
-                        <li><strong>Nhận xét:</strong> Bổ sung tri thức thế giới giảm mạnh FN (279 &rarr; 21 trên ID), nhưng vì vẫn phân loại phẳng 10 lớp nên còn 75 ca FP và TypeAcc OOD đạt 73.35%.</li>
-                    </ul>
+            data-notes="Slide 9 tổng hợp đầy đủ 3 mô hình chạy trên CPU gồm Baseline, Retrieval top-1 và C2F-MIC trên cả hai tập ID và OOD, bổ sung đầy đủ OOD Recall và OOD FP/FN theo yêu cầu. Cần diễn giải chính xác rằng C2F-MIC tốt hơn về Macro-F1, TypeAcc và ít cảnh báo nhầm FP hơn; còn Retrieval giữ lợi thế Recall cao hơn trên ID (96.44% so với 94.74%) và ít bỏ sót FN hơn trên ID (25 so với 37).">
+            <div class="slide-title">TỔNG HỢP SO SÁNH 3 MÔ HÌNH TRÊN CPU (ID &amp; OOD)
+                <span class="slide-subtitle">Baseline vs. Retrieval (Train-only KB) vs. C2F-MIC on Full test_id (N=1,406) &amp; test_ood (N=1,396)</span>
+            </div>
+            <div class="grid-2-wide-left">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <table class="custom-table" style="font-size:11.2px;">
+                        <thead>
+                            <tr><th>Chỉ số (ID &amp; OOD)</th><th>Baseline (Flat)</th><th>Retrieval (Top-1)</th><th>C2F-MIC (2-Stage)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>ID Macro-F1</strong></td><td>79.06%</td><td>92.66%</td><td><strong class="gain-pos">95.31%</strong></td></tr>
+                            <tr><td><strong>ID TypeAcc</strong></td><td>56.90%</td><td>84.50%</td><td><strong class="gain-pos">87.06%</strong></td></tr>
+                            <tr><td><strong>ID Accuracy</strong></td><td>79.87%</td><td>92.67%</td><td><strong class="gain-pos">95.31%</strong></td></tr>
+                            <tr><td><strong>ID Recall (Inc)</strong></td><td>60.17%</td><td><strong style="color:var(--secondary);">96.44%</strong></td><td>94.74%</td></tr>
+                            <tr><td><strong>ID FP / FN</strong></td><td>3 / 280</td><td>78 / <strong>25</strong></td><td><strong>29</strong> / 37</td></tr>
+                            <tr style="border-top:2px solid #94A3B8;"><td><strong>OOD Macro-F1</strong></td><td>70.07%</td><td>90.90%</td><td><strong class="gain-pos">94.13%</strong></td></tr>
+                            <tr><td><strong>OOD TypeAcc</strong></td><td>40.97%</td><td>72.78%</td><td><strong class="gain-pos">79.80%</strong></td></tr>
+                            <tr><td><strong>OOD Accuracy</strong></td><td>72.28%</td><td>90.90%</td><td><strong class="gain-pos">94.13%</strong></td></tr>
+                            <tr><td><strong>OOD Recall (Inc)</strong></td><td>45.13%</td><td>92.41%</td><td><strong class="gain-pos">92.84%</strong></td></tr>
+                            <tr><td><strong>OOD FP / FN</strong></td><td>4 / 383</td><td>74 / 53</td><td><strong>32 / 50</strong></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="card highlight" style="padding:10px 12px;">
+                        <div class="card-title" style="margin-bottom:4px;">⚖️ Kết Luận Đánh Đổi Retrieval vs. C2F-MIC</div>
+                        <p style="font-size:11.8px; color:#334155; line-height:1.45;">Không khẳng định C2F-MIC vượt Retrieval ở mọi chỉ số: <strong>C2F-MIC</strong> vượt trội về <code>Macro-F1</code>, <code>TypeAcc</code>, OOD Recall và kiểm soát báo động nhầm (<code>FP</code> thấp hơn rõ rệt: 29 vs. 78 trên ID); trong khi <strong>Retrieval</strong> có lợi thế về <code>Recall</code> trên ID (<strong>96.44%</strong> vs. 94.74%) và <code>FN</code> ID thấp hơn (<strong>25</strong> vs. 37).</p>
+                    </div>
                 </div>
-                <div class="card success">
-                    <div class="card-title">🚀 Hướng 2: C2F-MIC Của Nhóm (<code>run_improved_experiment.py</code>)</div>
-                    <ul class="styled-list" style="margin-top: 6px;">
-                        <li><strong>test_id (N=1.406):</strong> TN=674, FP=29, FN=39, TP=664<br>
-                            &rarr; Macro-F1 = <strong>95.16%</strong> (<span class="gain-pos">+16.02%</span>) | TypeAcc = <strong>86.91%</strong> (<span class="gain-pos">+30.30%</span>)</li>
-                        <li><strong>test_ood (N=1.396):</strong> TN=667, FP=31, FN=55, TP=643<br>
-                            &rarr; Macro-F1 = <strong>93.84%</strong> (<span class="gain-pos">+23.52%</span>) | TypeAcc = <strong>79.08%</strong> (<span class="gain-pos">+37.96%</span>)</li>
-                        <li><strong>Nhận xét:</strong> Phân tầng 2 bước + Calibration $\tau=0.570$ vượt Hướng 1 (RAG) ở cả ID và OOD, đặc biệt giảm FP xuống còn 29 mẫu và nâng TypeAcc OOD lên <strong>79.08%</strong>.</li>
-                    </ul>
+                <div style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <img src="results/scored/comparison_metrics_barchart.png" class="chart-img" alt="So sánh 3 mô hình trên ID và OOD">
+                    <span style="font-size:11px; color:var(--text-muted); margin-top:6px; font-style:italic;">Đối chiếu 4 chỉ số chính của 3 mô hình văn bản trên test_id &amp; test_ood (300 DPI)</span>
                 </div>
             </div>
         </div>
 
         <!-- ==================== SLIDE 10 ==================== -->
         <div class="slide-body" id="slide-10"
-            data-notes="Bảng đối chiếu toàn diện cả 3 mô hình chạy thật trên CPU: Baseline phẳng, Hướng 1 RAG theo tác giả, và Hướng 2 C2F-MIC của nhóm. Có thể thấy Hướng 1 đã khắc phục rất tốt lỗi bỏ sót của Baseline, còn Hướng 2 C2F-MIC đạt đỉnh cao nhất trên tất cả các chỉ số chính ở cả test_id lẫn test_ood.">
-            <div class="slide-title">ĐỐI CHIẾU 3 MÔ HÌNH: BASELINE VS. HƯỚNG 1 (RAG) VS. HƯỚNG 2 (C2F-MIC) <span
-                    class="slide-subtitle">Full CPU Benchmark on test_id (N=1,406) &amp; test_ood (N=1,396)</span></div>
-            <div class="grid-2">
-                <div>
-                    <table class="custom-table" style="font-size: 11px;">
+            data-notes="Slide 10 đã được thiết kế lại hoàn toàn để khắc phục vấn đề so sánh khập khiễng với bài báo gốc. Nhóm tách rõ thành hai nhóm không cùng hệ quy chiếu: nhóm tham chiếu VLM của tác giả nhận đầu vào ảnh thô và claim trên GPU, còn nhóm mô hình của nhóm nhận đầu vào text proxy Claim và Observation trên CPU. Do khác biệt đầu vào và kiến trúc, nhóm tuyệt đối không khẳng định C2F-MIC vượt MIC gốc.">
+            <div class="slide-title">ĐỐI CHIẾU THAM CHIẾU VỚI MIC GỐC (KHÁC ĐẦU VÀO &amp; KIẾN TRÚC)
+                <span class="slide-subtitle">Reference Comparison: Multimodal VLM (Image + Claim, GPU) vs. Text-Only Proxy (CPU)</span>
+            </div>
+            <div class="grid-2-wide-left">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <table class="custom-table" style="font-size:11.2px;">
                         <thead>
-                            <tr>
-                                <th>Chỉ số đánh giá</th>
-                                <th>Baseline</th>
-                                <th>Hướng 1: RAG</th>
-                                <th>Hướng 2: C2F-MIC</th>
-                            </tr>
+                            <tr><th>Hệ thống / Cấu hình</th><th>Đầu vào thực tế</th><th>ID F1 / TypeAcc</th><th>OOD F1 / TypeAcc</th></tr>
                         </thead>
                         <tbody>
-                            <tr><td><strong>ID Macro-F1</strong></td><td>79.14%</td><td>93.16%</td><td><strong class="gain-pos">95.16%</strong></td></tr>
-                            <tr><td><strong>ID TypeAcc</strong></td><td>56.61%</td><td>84.78%</td><td><strong class="gain-pos">86.91%</strong></td></tr>
-                            <tr><td><strong>ID Accuracy</strong></td><td>79.94%</td><td>93.17%</td><td><strong class="gain-pos">95.16%</strong></td></tr>
-                            <tr><td><strong>ID Recall (Inc)</strong></td><td>60.31%</td><td><strong>97.01%</strong></td><td>94.45%</td></tr>
-                            <tr><td><strong>ID FP / FN</strong></td><td>3 / 279</td><td>75 / 21</td><td><strong>29 / 39</strong></td></tr>
-                            <tr><td><strong>OOD Macro-F1</strong></td><td>70.32%</td><td>91.40%</td><td><strong class="gain-pos">93.84%</strong></td></tr>
-                            <tr><td><strong>OOD TypeAcc</strong></td><td>41.12%</td><td>73.35%</td><td><strong class="gain-pos">79.08%</strong></td></tr>
-                            <tr><td><strong>OOD Accuracy</strong></td><td>72.49%</td><td>91.40%</td><td><strong class="gain-pos">93.84%</strong></td></tr>
+                            <tr><td><strong>Tác giả:</strong> Zero-shot CoT (<code>Qwen3-VL-4B</code>)</td><td>Ảnh thô + Claim</td><td>58.90% / 19.06%</td><td>59.44% / 19.63%</td></tr>
+                            <tr><td><strong>Tác giả:</strong> SFT (<code>Qwen3-VL-4B</code>)</td><td>Ảnh thô + Claim</td><td>90.21% / 86.77%</td><td>86.15% / 74.50%</td></tr>
+                            <tr style="background:#EBF8FF;"><td><strong>Tác giả: MIC Full (SFT+GRPO)</strong></td><td>Ảnh thô + Claim</td><td><strong style="color:var(--primary);">94.88% / 89.76%</strong></td><td><strong style="color:var(--primary);">90.26% / 78.65%</strong></td></tr>
+                            <tr style="border-top:2px solid #94A3B8;"><td><strong>Nhóm (CPU):</strong> Baseline 10-way</td><td>Text Proxy (Claim+Obs)</td><td>79.06% / 56.90%</td><td>70.07% / 40.97%</td></tr>
+                            <tr><td><strong>Nhóm (CPU):</strong> Retrieval Top-1</td><td>Text Proxy + Train KB</td><td>92.66% / 84.50%</td><td>90.90% / 72.78%</td></tr>
+                            <tr style="background:#F0FFF4;"><td><strong>Nhóm (CPU): C2F-MIC</strong></td><td>Text Proxy (Claim+Obs)</td><td><strong class="gain-pos">95.31% / 87.06%</strong></td><td><strong class="gain-pos">94.13% / 79.80%</strong></td></tr>
                         </tbody>
                     </table>
+                    <div class="callout" style="margin-top:0;">
+                        <strong>Nguyên tắc đối chiếu khoa học:</strong> Số liệu bài báo (Bảng 2 &amp; 15) là <strong>mốc tham chiếu đa phương thức</strong>. Không thể kết luận C2F-MIC "vượt" MIC gốc, vì VLM của tác giả phải tự nhìn ảnh thô (chịu nhiễu thị giác, ảo giác ảnh) trong khi C2F-MIC dùng sẵn mô tả văn bản <code>Observation</code> đã trích xuất từ <code>cot_response</code>.
+                    </div>
                 </div>
-                <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <img src="results/scored/comparison_metrics_barchart.png" class="chart-img"
-                        alt="Biểu đồ so sánh 3 mô hình trên ID và OOD">
-                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 6px; font-style: italic;">Hình
-                        1: Đối chiếu 3 mô hình (Baseline vs. Hướng 1 RAG vs. Hướng 2 C2F-MIC) trên test_id &amp; test_ood (300 DPI)</span>
+                <div style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <img src="results/scored/comparison_author_vs_group.png" class="chart-img" alt="Đối chiếu tham chiếu VLM vs CPU Text Proxy">
+                    <span style="font-size:11px; color:var(--text-muted); margin-top:6px; font-style:italic;">Đường nét đứt phân tách hai hệ quy chiếu đầu vào khác nhau (VLM Ảnh+Claim vs. Text Proxy CPU)</span>
                 </div>
             </div>
         </div>
 
         <!-- ==================== SLIDE 11 ==================== -->
         <div class="slide-body" id="slide-11"
-            data-notes="Biểu đồ nhiệt bên trái cho thấy sự chuyển dịch rõ rệt của Ma trận nhầm lẫn trên toàn bộ 1.406 mẫu test_id. Mô hình Baseline phẳng bỏ sót tới 279 ca ảnh giả (FN) vì quá thiên lệch về lớp CONSISTENT. Sang mô hình C2F-MIC, số ca bắt trúng ảnh giả TP tăng vọt từ 424 lên 664 mẫu, số ca bỏ sót FN giảm mạnh 86% từ 279 xuống chỉ còn 39 mẫu, tạo nên sự cân bằng xuất sắc giữa hai lớp.">
-            <div class="slide-title">PHÂN TÍCH MA TRẬN NHẦM LẪN TRƯỚC VÀ SAU CẢI TIẾN <span
-                    class="slide-subtitle">Confusion Matrix Shift on Full test_id (N=1,406)</span></div>
-            <div class="grid-2">
-                <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <img src="results/scored/comparison_confusion_matrices.png" class="chart-img"
-                        style="max-height: 250px;" alt="So sánh ma trận nhầm lẫn">
-                    <span style="font-size: 11px; color: var(--text-muted); margin-top: 6px; font-style: italic;">Hình
-                        2: Ma trận nhầm lẫn 2&times;2 so sánh Baseline vs. C2F-MIC trên cả test_id &amp; test_ood</span>
+            data-notes="Slide 11 phân tích sự chuyển dịch ma trận nhầm lẫn 2x2 giữa Baseline và C2F-MIC trên cả ID và OOD. Nhóm đã chỉnh lại cách diễn giải cho chuẩn xác thống kê: C2F-MIC giảm mạnh FN (từ 280 xuống 37 trên ID, từ 383 xuống 50 trên OOD), nhưng chấp nhận tăng cảnh báo nhầm FP (trên ID tăng từ 3 lên 29, tỷ lệ đoán nhầm trong nhóm CONSISTENT từ 0.43% lên 4.13%, Specificity giảm từ 99.57% xuống 95.87%) để đạt sự cân bằng tương đối tốt giữa hai lớp.">
+            <div class="slide-title">CHUYỂN DỊCH MA TRẬN NHẦM LẪN 2&times;2 (BASELINE VS. C2F-MIC)
+                <span class="slide-subtitle">Binary Verdict Trade-off Analysis on Full test_id (N=1,406) &amp; test_ood (N=1,396)</span>
+            </div>
+            <div class="grid-2-wide-right">
+                <div style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <img src="results/scored/comparison_confusion_matrices.png" class="chart-img" style="max-height:395px;" alt="Ma trận nhầm lẫn 2x2 Baseline vs C2F-MIC">
                 </div>
                 <div class="card">
-                    <div class="card-title">🔍 Đánh Giá Chuyên Sâu 3 Điểm Chuyển Dịch</div>
-                    <ul class="styled-list">
-                        <li><strong>Giải quyết triệt để lỗi bỏ sót (False Negatives):</strong>
-                            • $FN$ trên <code>test_id</code> giảm từ $279 \rightarrow 39$ mẫu (giảm
-                            <strong>86.0%</strong>).<br>
-                            • $TP$ tăng vọt từ $424 \rightarrow 664$ mẫu (Recall tăng $+34.14\%$).
-                        </li>
-                        <li><strong>Cân bằng hoàn hảo hai lớp (Macro-F1 = 95.16%):</strong>
-                            • $F1_{\text{con}} = 95.20\%$ và $F1_{\text{inc}} = 95.13\%$ (chênh lệch chỉ $0.07\%$).
-                        </li>
-                        <li><strong>Chấp nhận đánh đổi hợp lý ở FP:</strong>
-                            • $FP$ tăng nhẹ từ $3 \rightarrow 29$ mẫu (Precision vẫn giữ rất cao ở mức $95.82\%$) để đổi
-                            lại việc chặn đứng hàng trăm ca tin giả bị bỏ sót.
-                        </li>
+                    <div class="card-title">🔍 Phân Tích Chuyển Dịch &amp; Đánh Đổi FP / FN</div>
+                    <ul class="styled-list" style="font-size:12px;">
+                        <li><strong>Giảm mạnh số mâu thuẫn bị bỏ sót (FN):</strong><br>
+                            • <code>test_id</code>: $FN$ giảm từ <strong>280 &rarr; 37</strong> (giảm 86.8%); $TP$ tăng 423 &rarr; 666 (<code>Recall</code>: 60.17% &rarr; <strong>94.74%</strong>).<br>
+                            • <code>test_ood</code>: $FN$ giảm từ <strong>383 &rarr; 50</strong> (giảm 86.9%); $TP$ tăng 315 &rarr; 648 (<code>Recall</code>: 45.13% &rarr; <strong>92.84%</strong>).</li>
+                        <li><strong>Chấp nhận tăng cảnh báo nhầm (FP) có kiểm soát:</strong><br>
+                            • Trên <code>test_id</code>, $FP$ tăng từ <strong>3 &rarr; 29</strong> (+26 ca): tỷ lệ dự đoán sai trong nhóm <code>CONSISTENT</code> tăng từ <strong>0.43% &rarr; 4.13%</strong>, tương ứng <code>Specificity</code> giảm từ <strong>99.57% &rarr; 95.87%</strong>.<br>
+                            • Trên <code>test_ood</code>, $FP$ tăng từ <strong>4 &rarr; 32</strong> (<code>Specificity</code>: 99.43% &rarr; <strong>95.42%</strong>).</li>
+                        <li><strong>Cân bằng tương đối tốt hai lớp:</strong><br>
+                            • Trên <code>test_id</code>, $F1_{\text{con}} = 95.33\%$ và $F1_{\text{inc}} = 95.28\%$ (<code>Macro-F1 = 95.31%</code>); trên <code>test_ood</code>, $F1_{\text{con}} = 94.20\%$ và $F1_{\text{inc}} = 94.05\%$ (<code>Macro-F1 = 94.13%</code>).</li>
                     </ul>
                 </div>
             </div>
@@ -807,34 +727,57 @@
 
         <!-- ==================== SLIDE 12 ==================== -->
         <div class="slide-body" id="slide-12"
-            data-notes="Tổng kết lại, nhóm đã chạy thực nghiệm thật 100% bằng scikit-learn trên CPU cá nhân trên toàn bộ 8.812 mẫu của bộ dữ liệu MIC-Bench (train, val, test_id và test_ood), không dùng số liệu mô phỏng ngẫu nhiên. Kết quả chứng minh mô hình phân tầng C2F-MIC vượt trội hoàn toàn so với Baseline phẳng ở cả ID và OOD. Hạn chế khách quan hiện tại là thực nghiệm trên CPU chỉ khai thác phần văn bản Observation sạch do máy chưa có dữ liệu ảnh và GPU để chạy VLM đa phương thức trực tiếp.">
-            <div class="slide-title">ĐÁNH GIÁ THỰC NGHIỆM VÀ HƯỚNG PHÁT TRIỂN TƯƠNG LAI <span
-                    class="slide-subtitle">Summary, Honest Limitations &amp; Future Work</span></div>
+            data-notes="Slide 12 bổ sung ma trận nhầm lẫn 9x9 cho 9 loại lỗi, chỉ số F1/Recall từng lớp và phân tích lỗi định tính trên chính dự đoán văn bản của C2F-MIC. Trên test_ood, các cặp dễ nhầm nhất là signage và branding (14 ca hai chiều), signage với flag hoặc infrastructure, và technology với signage/infrastructure do trùng lặp từ khóa bối cảnh.">
+            <div class="slide-title">MA TRẬN 9&times;9 &amp; PHÂN TÍCH LỖI ĐỊNH TÍNH CỦA C2F-MIC
+                <span class="slide-subtitle">9-Class Confusion Matrix, Per-Class Performance &amp; Real Text-Only Qualitative Cases</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
+                <div style="display:flex; justify-content:center;">
+                    <img src="results/scored/confusion_matrix_9x9.png" class="chart-img" style="max-height:245px; width:96%;" alt="Ma trận nhầm lẫn 9x9 trên test_id và test_ood">
+                </div>
+                <div class="grid-2" style="gap:12px;">
+                    <div class="card" style="padding:9px 12px;">
+                        <div class="card-title" style="margin-bottom:4px;">📌 Hiệu Năng 9 Lớp &amp; Cặp Hay Nhầm Lẫn</div>
+                        <ul class="styled-list" style="font-size:11.2px;">
+                            <li><strong>Nhóm mạnh nhất (Router F1):</strong> <code>gesture</code> (98.09% ID / 94.12% OOD), <code>architecture</code> (97.56% / 92.50%), <code>environment</code> (96.93% / 91.82%), <code>flag</code> (95.61% / 91.28%).</li>
+                            <li><strong>Nhóm yếu nhất:</strong> <code>technology</code> (76.36% ID / 71.83% OOD) và <code>signage</code> (85.54% ID / 71.86% OOD).</li>
+                            <li><strong>Cặp nhầm nhiều nhất trên OOD:</strong> <code>signage &harr; branding</code> (<strong>14 ca</strong>: 8+6), <code>signage &rarr; flag</code> (6), <code>signage &rarr; infrastructure</code> (6), <code>technology &rarr; signage</code> (5), <code>technology &rarr; infrastructure</code> (4). Trên ID: <code>technology &rarr; clothing</code> (8 ca).</li>
+                        </ul>
+                    </div>
+                    <div class="card highlight" style="padding:9px 12px;">
+                        <div class="card-title" style="margin-bottom:4px;">🔎 4 Ví Dụ Thực Tế Của C2F-MIC (Phân Tích Trên Văn Bản)</div>
+                        <ul class="styled-list" style="font-size:11px; line-height:1.4;">
+                            <li><strong>[TP Đúng - OOD]</strong> <code>a66d94b3__edited</code>: Claim lễ nhậm chức ở NYC vs. Obs "heads bowed, palms pressed together" &rarr; đoán đúng <code>INCONSISTENT (gesture)</code>.</li>
+                            <li><strong>[FN Bỏ sót - OOD]</strong> <code>746e1337__edited</code> (<code>flag</code>): Obs mô tả bục phát biểu &amp; chữ Hungary nhưng thiếu từ khóa cờ rõ ràng &rarr; đoán nhầm <code>CONSISTENT</code>.</li>
+                            <li><strong>[FP Nhầm - OOD]</strong> <code>5acbeb71__original</code>: Obs nhắc nhiều quân phục, phù hiệu sĩ quan Mỹ ("ribbons, badges, insignia") &rarr; đoán nhầm <code>INCONSISTENT (clothing)</code>.</li>
+                            <li><strong>[Nhầm loại - OOD]</strong> <code>f1d994ea__edited</code> (<code>technology &rarr; branding</code>): Tường sau có dòng chữ lớn "CANADA EGYPT BUSINESS COUNCIL" &amp; "C.E.B.C" nên Router bị kéo về <code>branding</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SLIDE 13 ==================== -->
+        <div class="slide-body" id="slide-13"
+            data-notes="Slide cuối tổng kết các kết quả xác thực, minh bạch các phần chưa làm được (đặc biệt là đánh giá VisualSim/ExplSim và suy luận trên ảnh thật), cung cấp chứng cứ kiểm chứng tái lập bằng mã nguồn, log và file JSON đa seed, đồng thời đề xuất lộ trình tích hợp VLM và Wikipedia RAG khi có đủ tài nguyên.">
+            <div class="slide-title">KẾT LUẬN, GIỚI HẠN, CHỨNG CỨ TÁI LẬP &amp; HƯỚNG PHÁT TRIỂN
+                <span class="slide-subtitle">Validated Findings, Honest Limitations, Reproducibility Artifacts &amp; Future Roadmap</span>
+            </div>
             <div class="grid-2">
                 <div class="card success">
-                    <div class="card-title">🏆 Ưu Điểm Đạt Được Của Nhóm</div>
+                    <div class="card-title">✅ Kết Quả Đạt Được &amp; Chứng Cứ Tái Lập</div>
                     <ul class="styled-list">
-                        <li><strong>Chạy thật 100% trên CPU bằng <code>scikit-learn</code>:</strong> Toàn bộ số liệu
-                            xuất ra từ huấn luyện &amp; kiểm thử thật trên <code>train</code> (5.122), <code>val</code>
-                            (888), <code>test_id</code> (1.406) và <code>test_ood</code> (1.396).</li>
-                        <li><strong>Kiểm soát chặt chẽ chống rò rỉ nhãn:</strong> Loại bỏ hoàn toàn
-                            <code>Assessment</code>, thẻ XML và từ khóa nhãn khỏi đặc trưng đầu vào.</li>
-                        <li><strong>Hiệu quả vượt trội trên cả ID &amp; OOD:</strong> C2F-MIC đạt
-                            <strong>95.16%</strong> Macro-F1 (ID) và <strong>93.84%</strong> (OOD), TypeAcc tăng vọt
-                            <strong>+30.30%</strong> (ID) và <strong>+37.96%</strong> (OOD).</li>
+                        <li><strong>Thực nghiệm hoàn chỉnh trên CPU:</strong> Đánh giá trên toàn bộ 4 tập chuẩn (<code>N=8.812</code>), giữ toàn vẹn cặp và tách rạch ròi <code>train</code>/<code>val</code> (2010–17) với <code>test_id</code>/<code>test_ood</code> (2018–21, 426 thực thể lạ).</li>
+                        <li><strong>Hiệu quả phân loại văn bản:</strong> C2F-MIC đạt <code>Macro-F1 = 95.31%</code>, <code>TypeAcc = 87.06%</code> (ID) và <code>94.13%</code> / <code>79.80%</code> (OOD), giải thích rõ đóng góp qua Ablation Study A&rarr;D.</li>
+                        <li><strong>Chứng cứ kiểm chứng (không chỉ dựa vào <code>seed=42</code>):</strong> Đã lưu đầy đủ mã nguồn (<code>run_*.py</code>), log, 5-seed summary (<code>std &le; 0.20%</code> Macro-F1), kiểm toán leakage (<code>leakage_audit.json</code>), ma trận 9&times;9 và file dự đoán <code>.jsonl</code>.</li>
                     </ul>
                 </div>
-                <div class="card highlight">
-                    <div class="card-title">🚀 Hạn Chế &amp; Hướng Phát Triển Tương Lai</div>
+                <div class="card warning">
+                    <div class="card-title">🚧 Giới Hạn Minh Bạch &amp; Hướng Phát Triển</div>
                     <ul class="styled-list">
-                        <li><strong>Hạn chế hiện tại (Minh bạch khoa học):</strong> Thực nghiệm CPU khai thác đặc trưng
-                            văn bản sạch (Claim + Observation) do chưa có tập ảnh tải về và GPU VRAM lớn cho VLM
-                            <code>Qwen3-VL-4B</code>.</li>
-                        <li><strong>Kết hợp VLM cục bộ (Ollama / GPU):</strong> Tải ảnh từ
-                            <code>editing_prompts.json</code> và chạy suy luận đa phương thức đầu-cuối (end-to-end).
-                        </li>
-                        <li><strong>Tích hợp RAG Wikipedia:</strong> Truy xuất tri thức thực tế theo đề xuất mở của tác
-                            giả (Mục 8 bài báo).</li>
+                        <li><strong>Chưa xử lý ảnh &amp; VLM:</strong> Hệ thống hiện tại là <em>text-only proxy</em> dùng <code>Observation</code> trích từ <code>cot_response</code> (tồn tại rủi ro thiên lệch chọn chi tiết từ teacher), chưa tái lập năng lực thị giác của <code>Qwen3-VL-4B</code>.</li>
+                        <li><strong>Chưa đánh giá đầu ra thị giác &amp; giải thích:</strong> Chưa chạy được <code>VisualSim</code> và <code>ExplSim</code>; các thẻ <code>&lt;visual&gt;</code> và <code>&lt;explanation&gt;</code> mới ở dạng mẫu quy tắc.</li>
+                        <li><strong>Hướng tiếp theo khi có ảnh &amp; GPU:</strong> (1) Tải ảnh từ <code>editing_prompts.json</code> và trích xuất bằng chứng thị giác độc lập bằng VLM; (2) Kết hợp RAG tri thức ngoài (Wikipedia) theo đúng Mục 8 bài báo; (3) Đo đầy đủ <code>Macro-F1</code>, <code>TypeAcc</code>, <code>VisualSim</code>, <code>ExplSim</code>.</li>
                     </ul>
                 </div>
             </div>
@@ -842,82 +785,82 @@
 
         <!-- Slide Footer -->
         <div class="slide-footer">
-            <span id="footer-topic">Chủ đề: Thực nghiệm & Cải tiến C2F-MIC</span>
-            <span id="footer-counter">Slide 1 / 12</span>
+            <span id="footer-topic">Thực nghiệm phân loại văn bản C2F-MIC trên MIC-Bench (CPU)</span>
+            <span id="footer-counter">Slide 1 / 13</span>
         </div>
     </div>
 
-    <!-- Thanh điều khiển trôi nổi -->
     <div class="controls">
         <button onclick="prevSlide()">◀ Trước</button>
-        <span class="slide-counter" id="slide-num">1 / 12</span>
+        <span class="slide-counter" id="slide-num">1 / 13</span>
         <button onclick="nextSlide()">Tiếp ▶</button>
         <button onclick="toggleNotes()" style="background:#475569;">🎙️ Lời thoại</button>
         <button onclick="toggleFullscreen()" style="background:#2563EB;">⛶ Toàn màn hình</button>
     </div>
 
-    <!-- Khung Lời thoại của người thuyết trình -->
     <div class="notes-panel" id="notesPanel">
         <div class="notes-title">
-            <span>🎙️ LỜI THOẠI THUYẾT TRÌNH (SPEAKER SCRIPT)</span>
+            <span>🎙️ LỜI THOẠI THUYẾT TRÌNH</span>
             <span style="cursor:pointer;" onclick="toggleNotes()">✖</span>
         </div>
         <div id="notesText" style="color:#334155;"></div>
     </div>
 
     <script>
-    let        rentSlide = 1;
-    con        otalSlides = 12;
+        let currentSlide = 1;
+        const totalSlides = 13;
 
-    fun        n showSlide(n) {
-                   t.querySelectorAll('.slide-body').forEach(el => el.classList.remove('active'));
-                   lide = document.getElementById(`slide-${n}`);
-                   lassList.add('active');
-                    t.getElementById('slide-num').innerText = `${n} / ${totalSlides}`;
-                   t.getElementById('footer-counter').innerText = `Slide ${n} / ${totalSlides}`;
-                    nhật lời thoại
-                   otes = slide.getAttribute('data-notes') || "Chưa có lời thoại cho slide này.";
-                   t.getElementById('notesText').innerText = notes;
-    }
+        function showSlide(n) {
+            document.querySelectorAll('.slide-body').forEach(el => el.classList.remove('active'));
+            const slide = document.getElementById(`slide-${n}`);
+            if (!slide) return;
+            slide.classList.add('active');
+            document.getElementById('slide-num').innerText = `${n} / ${totalSlides}`;
+            document.getElementById('footer-counter').innerText = `Slide ${n} / ${totalSlides}`;
+            const notes = slide.getAttribute('data-notes') || "Chưa có lời thoại cho slide này.";
+            document.getElementById('notesText').innerText = notes;
+        }
 
-        fun        n nextSlide() {
-                   rentSlide < totalSlides) {
-                       Slide++;
-                       de(currentSlide);
-                   
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
 
-        fun        n prevSlide() {
-                   rentSlide > 1) {
-                       Slide--;
-                       de(currentSlide);
-                   
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
 
-        fun        n toggleNotes() {
-                   t.getElementById('notesPanel').classList.toggle('active');
-    }
+        function toggleNotes() {
+            document.getElementById('notesPanel').classList.toggle('active');
+        }
 
-        fun        n toggleFullscreen() {
-                   cument.fullscreenElement) {
-                       t.documentElement.requestFullscreen();
-                   {
-                       ument.exitFullscreen) {
-                           t.exitFullscreen();
-                                     
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
 
-        //          khiển bằng phím mũi tên
-    doc        t.addEventListener('keydown', function(e) {
-                    ey === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
-                       de();
-                   if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-                       de();
-                   if (e.key === 'f' || e.key === 'F') {
-                       ullscreen();
-                   if (e.key === 'n' || e.key === 'N') {
-                       otes();
-                   );          //          tạo slide đầu tiên
-    sho        de(currentSlide);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                prevSlide();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            } else if (e.key === 'n' || e.key === 'N') {
+                toggleNotes();
+            }
+        });
+
+        showSlide(currentSlide);
     </script>
-
 </body>
 
 </html>
